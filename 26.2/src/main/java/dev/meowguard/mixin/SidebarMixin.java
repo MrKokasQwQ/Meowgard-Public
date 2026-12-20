@@ -10,7 +10,7 @@ import net.minecraft.world.scores.Team;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Ravenguard's HUD line in the sidebar without its health and stamina bars (when Vanilla Bars is on). Only what you see. */
+/** Ravengard's HUD line in the sidebar without its health and stamina bars (when Vanilla Bars is on). Only what you see. */
 @Mixin(Hud.class)
 public class SidebarMixin {
     @WrapOperation(method = "lambda$displayScoreboardSidebar$1", at = @At(value = "INVOKE",

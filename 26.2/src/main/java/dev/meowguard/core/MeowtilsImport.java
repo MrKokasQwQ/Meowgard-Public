@@ -20,7 +20,7 @@ final class MeowtilsImport {
 
     private static final Path FROM = FabricLoader.getInstance().getConfigDir().resolve("meowtils");
 
-    /** Settings sections copied whole (fields Meowguard doesn't have are skipped on their own). */
+    /** Settings sections copied whole (fields Meowgard doesn't have are skipped on their own). */
     private static final List<String> WHOLE = List.of("cosmetics", "visual", "spotify", "hud");
     /** From chat: only the command keybinds. */
     private static final List<String> CHAT = List.of("commandKeybinds", "binds");
@@ -41,10 +41,10 @@ final class MeowtilsImport {
 
             Config.Root r = Config.GSON.fromJson(out, Config.Root.class);
             copyCapes();
-            Meow.LOG.info("Meowguard: first launch, settings copied from Meowtils");
+            Meow.LOG.info("Meowgard: first launch, settings copied from Meowtils");
             return r != null ? r : new Config.Root();
         } catch (Exception e) {
-            Meow.LOG.info("Meowguard: couldn't copy Meowtils' settings ({})", e.toString());
+            Meow.LOG.info("Meowgard: couldn't copy Meowtils' settings ({})", e.toString());
             return new Config.Root();
         }
     }
@@ -59,7 +59,7 @@ final class MeowtilsImport {
                 if (Files.isRegularFile(p)) Files.copy(p, to.resolve(p.getFileName()), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (Exception e) {
-            Meow.LOG.info("Meowguard: couldn't copy cape pictures ({})", e.toString());
+            Meow.LOG.info("Meowgard: couldn't copy cape pictures ({})", e.toString());
         }
     }
 }

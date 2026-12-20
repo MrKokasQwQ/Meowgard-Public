@@ -97,7 +97,7 @@ public final class SpotifyHud {
             reader.setDaemon(true);
             reader.start();
         } catch (Exception ex) {
-            Meow.LOG.warn("Meowguard: Spotify bridge could not start: {}", ex.toString());
+            Meow.LOG.warn("Meowgard: Spotify bridge could not start: {}", ex.toString());
             process = null;
         }
     }
@@ -191,7 +191,7 @@ public final class SpotifyHud {
     private static void uploadPixels(int[] px) {
         try {
             if (texture == null) {
-                texture = new DynamicTexture(() -> "Meowguard Spotify art", 64, 64, true);
+                texture = new DynamicTexture(() -> "Meowgard Spotify art", 64, 64, true);
                 Minecraft.getInstance().getTextureManager().register(ART, texture);
             }
             NativeImage dst = texture.getPixels();

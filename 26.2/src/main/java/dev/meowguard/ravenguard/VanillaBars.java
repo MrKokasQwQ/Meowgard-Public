@@ -26,13 +26,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Ravenguard draws its health and stamina bars as one line of the sidebar, each piece tagged by its colour
+ * Ravengard draws its health and stamina bars as one line of the sidebar, each piece tagged by its colour
  * (#FEFD04 health "130/312", #FEFD06 stamina "100/100"; the server pack's shader puts them in place). With the option on,
  * those two pieces are left out of that line, and drawn instead as hearts (10 hearts, each 10% of your health) and a
  * hunger bar (10 drumsticks, each 10% of your stamina), with the numbers in small text above.
  *
  * <p>The heart and food pictures come from your own resource packs (hardcore hearts first, then normal ones), else the
- * game's own hardcore hearts and food; Ravenguard's server pack is skipped (it hides them). Only reads and draws:
+ * game's own hardcore hearts and food; Ravengard's server pack is skipped (it hides them). Only reads and draws:
  * nothing is sent.
  */
 public final class VanillaBars {
@@ -43,7 +43,7 @@ public final class VanillaBars {
 
     private static int hp, hpMax, stamina, staminaMax;
     private static long seenAt;
-    /** The sidebar team holding Ravenguard's HUD line, and its last prefix filtered. */
+    /** The sidebar team holding Ravengard's HUD line, and its last prefix filtered. */
     private static PlayerTeam hudTeam;
     private static Component cachedFrom, cachedOut;
     private static int tick;
@@ -51,7 +51,7 @@ public final class VanillaBars {
     public static boolean on() { return Config.get().ravenguard.vanillaBars; }
 
     public static void init() {
-        // Ravenguard's red and green bars are the game's own hearts and hunger, reskinned by its server pack: hidden while on
+        // Ravengard's red and green bars are the game's own hearts and hunger, reskinned by its server pack: hidden while on
         HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, old -> (g, delta) -> { if (!active()) old.extractRenderState(g, delta); });
         HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, old -> (g, delta) -> { if (!active()) old.extractRenderState(g, delta); });
         // the green stamina bar is the experience bar (its progress follows your stamina)
@@ -123,9 +123,9 @@ public final class VanillaBars {
 
     private static boolean active() { return on() && hudTeam != null && System.currentTimeMillis() - seenAt < 3000; }
 
-    // ------------------------------------------------------------------ hiding Ravenguard's two bars (Hud mixin)
+    // ------------------------------------------------------------------ hiding Ravengard's two bars (Hud mixin)
 
-    /** The sidebar line as the game built it; Ravenguard's HUD line comes back without the health and stamina pieces. */
+    /** The sidebar line as the game built it; Ravengard's HUD line comes back without the health and stamina pieces. */
     public static Component filterLine(Team team, MutableComponent line) {
         if (!active() || team != hudTeam) return line;
         if (line == cachedFrom || (cachedFrom != null && cachedOut != null && line.equals(cachedFrom))) return cachedOut;
@@ -239,7 +239,7 @@ public final class VanillaBars {
             SIZE[slot] = null;
             if (img == null) return;
             SIZE[slot] = new int[]{img.getWidth(), img.getHeight()};
-            mc.getTextureManager().register(IDS[slot], new DynamicTexture(() -> "Meowguard " + sprite, img));
+            mc.getTextureManager().register(IDS[slot], new DynamicTexture(() -> "Meowgard " + sprite, img));
         }
 
         private static NativeImage read(Pack pack, String sprite) {

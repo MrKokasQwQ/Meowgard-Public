@@ -1,15 +1,15 @@
-# Meowguard
+# Meowgard
 
-A Fabric client mod for Hypixel's **Ravenguard**, for Minecraft **26.2** and **26.3**.
+A Fabric client mod for Hypixel's **Ravengard**, for Minecraft **26.2** and **26.3**.
 
 ## Install
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version, plus Fabric API.
-2. Download the jar for your version from **Releases** (`Meowguard-mc26.2-...jar` or `Meowguard-mc26.3-...jar`).
+2. Download the jar for your version from **Releases** (`Meowgard-mc26.2-...jar` or `Meowgard-mc26.3-...jar`).
 3. Put it in your `mods` folder. Needs Java 25.
 
 Open the menu with `/meowguard` or `/mg` (you can bind a key in Misc). Move HUD things with `/mg gui`.
 
-## Ravenguard features
+## Ravengard features
 - **Vanilla Bars**: health as 10 hearts and stamina as the hunger bar (your texture pack's pictures).
 - **Run Profit**: Crowns you brought into a run vs. what you leave with. `/mg profit reset`.
 - **Highlights**: outlines loot, chests, sleeping mimics and (optional) mobs in dungeons.
@@ -31,7 +31,7 @@ Play a few dungeons with it on, then send these three files from your `.minecraf
 Also say what felt wrong (too early, too late, wrong HEAVY, etc.).
 
 ## Privacy
-Meowguard never sends anything anywhere and changes nothing you send to the server. The only internet use is
+Meowgard never sends anything anywhere and changes nothing you send to the server. The only internet use is
 Spotify (local, on your PC) and Discord status (local Discord app), both only if you turn them on, and Minecraft's own skin server for player-head pictures.
 Some features (highlights, parry helper, map) can count as "gray zone": use them at your own risk.
 

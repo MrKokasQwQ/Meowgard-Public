@@ -26,7 +26,7 @@ public abstract class FontMixin {
     @ModifyVariable(method = "width(Ljava/lang/String;)I", index = 1, at = @At("HEAD"), argsOnly = true)
     private String meowguard$widthStr(String value) { return VisualWords.transformString(value); }
 
-    // ---- Meowguard HUDs draw in the menu font (Rounded / Smooth) ----
+    // ---- Meowgard HUDs draw in the menu font (Rounded / Smooth) ----
 
     @ModifyVariable(method = "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;", index = 1, at = @At("HEAD"), argsOnly = true)
     private FormattedCharSequence meowguard$hudSeq(FormattedCharSequence value) { return dev.meowguard.gui.Look.restyleHud() ? dev.meowguard.gui.Look.restyle(value) : value; }

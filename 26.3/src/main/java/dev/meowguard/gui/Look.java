@@ -7,17 +7,17 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
- * The menu themes (Galaxy, Gray, See-through, Cat): colours for the menu and every other Meowguard screen, the
+ * The menu themes (Galaxy, Gray, See-through, Cat): colours for the menu and every other Meowgard screen, the
  * themed window, and the shape helpers. {@link #palette()} sets the colours for the theme picked now.
  */
 public final class Look {
     private Look() {}
 
-    /** A Meowguard HUD is drawing right now: its text uses the menu font (FontMixin). */
+    /** A Meowgard HUD is drawing right now: its text uses the menu font (FontMixin). */
     public static boolean hudText;
     /** Text shadows kept on the restyled font (tab list and scoreboard with "Text shadow" on). */
     public static boolean keepShadow;
-    /** Shadow forced on: Meowguard HUDs and menus with "Text shadow" on. */
+    /** Shadow forced on: Meowgard HUDs and menus with "Text shadow" on. */
     public static boolean forceShadow() {
         if (!Config.get().misc.textShadow) return false;
         if (hudText) return true;
@@ -160,7 +160,7 @@ public final class Look {
         }
     }
 
-    /** A Meowguard window in the current theme, with round corners, as solid as the Opacity setting says. */
+    /** A Meowgard window in the current theme, with round corners, as solid as the Opacity setting says. */
     public static void window(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         palette();
         int a = Math.round(255 * opacity());

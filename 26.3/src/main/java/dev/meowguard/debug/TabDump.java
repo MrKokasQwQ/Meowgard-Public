@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** `/mg tab`: writes the tab list's header/footer and the boss bars (full data) to config/meowguard/tab-dump.txt,
- *  to find out how Ravenguard draws its map and minimap. Only reads. */
+ *  to find out how Ravengard draws its map and minimap. Only reads. */
 public final class TabDump {
     private TabDump() {}
 

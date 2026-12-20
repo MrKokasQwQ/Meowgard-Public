@@ -13,7 +13,7 @@ import java.nio.file.Files;
 /**
  * /mg look: what you're looking at (block, its block entity) and every entity within 4 blocks of that spot (type, name,
  * synced data: display items, models...). Written to config/meowguard/look-dump.txt and copied. For finding out how
- * Ravenguard's pick-up-able loot differs from the decorations. Only reads; nothing is sent.
+ * Ravengard's pick-up-able loot differs from the decorations. Only reads; nothing is sent.
  */
 public final class LookDump {
     private LookDump() {}

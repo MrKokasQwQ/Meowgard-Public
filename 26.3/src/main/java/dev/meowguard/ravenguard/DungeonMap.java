@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /**
- * Clickable dungeon map. Ravenguard's map picture (server pack tiles, 1 pixel = 1 block, map pixel = world + 256,
+ * Clickable dungeon map. Ravengard's map picture (server pack tiles, 1 pixel = 1 block, map pixel = world + 256,
  * lined up from Kokito's /mg pos screenshots) is drawn by us while Tab is held in a dungeon; the mouse moves a cursor
  * instead of the camera, scroll zooms, left click picks a destination, right click clears it. The fastest path
  * (A* on the picture: light = floor, dark = wall but still allowed at a high cost because the picture has wrong walls)

@@ -15,14 +15,14 @@ public final class ConfigScreen {
     private ConfigScreen() {}
 
     public static void open() {
-        if (dev.meowguard.core.Access.locked) { dev.meowguard.core.Chat.info("§cMeowguard isn't enabled for this account."); return; }
+        if (dev.meowguard.core.Access.locked) { dev.meowguard.core.Chat.info("§cMeowgard isn't enabled for this account."); return; }
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> mc.gui.setScreen(create(null)));
     }
 
     /** Opens the menu on the page called [name]. */
     public static void openPage(String name) {
-        if (dev.meowguard.core.Access.locked) { dev.meowguard.core.Chat.info("§cMeowguard isn't enabled for this account."); return; }
+        if (dev.meowguard.core.Access.locked) { dev.meowguard.core.Chat.info("§cMeowgard isn't enabled for this account."); return; }
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             MenuScreen screen = (MenuScreen) create(null);
@@ -33,7 +33,7 @@ public final class ConfigScreen {
 
     public static Screen create(Screen parent) {
         return new MenuScreen(parent, List.of(
-            cat("Ravenguard", "iron_sword",
+            cat("Ravengard", "iron_sword",
                 f("Vanilla Bars", "totem_of_undying", "Health as hearts and stamina as the hunger bar", ConfigScreen::vanillaBars),
                 f("Run Profit", "gold_ingot", "Crowns you made each run", ConfigScreen::runProfit),
                 f("Highlights", "ender_eye", "Outlines loot, chests, mimics and mobs in dungeons", ConfigScreen::lootHighlight),
@@ -112,7 +112,7 @@ public final class ConfigScreen {
     private static List<Row> dungeonMap() {
         var rg = Config.get().ravenguard;
         List<Row> r = new ArrayList<>();
-        r.add(Row.toggle("Dungeon map", "Hold Tab in a dungeon: the mouse moves a cursor instead of your camera, scroll zooms, left click picks where to go, right click clears it. Turn off to get Ravenguard's own Tab map back.",
+        r.add(Row.toggle("Dungeon map", "Hold Tab in a dungeon: the mouse moves a cursor instead of your camera, scroll zooms, left click picks where to go, right click clears it. Turn off to get Ravengard's own Tab map back.",
             () -> rg.map, x -> rg.map = x));
         r.add(Row.toggle("Line in the world", "Draws the path on the ground too.", () -> rg.mapWorldLine, x -> rg.mapWorldLine = x));
         r.add(Row.button("Path colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.mapPathColor),
@@ -133,7 +133,7 @@ public final class ConfigScreen {
     }
 
     private static List<Row> lootHighlight() {
-        Config.Ravenguard rg = c().ravenguard;
+        Config.Ravengard rg = c().ravenguard;
         List<Row> r = new ArrayList<>();
         r.add(Row.toggle("Highlights", "Outlines loot and chests you can pick up or open (they have a clickable box; decorations don't), mimics and, if on, mobs.",
             () -> rg.lootHighlight, x -> rg.lootHighlight = x));
@@ -150,7 +150,7 @@ public final class ConfigScreen {
     }
 
     private static List<Row> runProfit() {
-        Config.Ravenguard rg = c().ravenguard;
+        Config.Ravengard rg = c().ravenguard;
         List<Row> r = new ArrayList<>();
         r.add(Row.toggle("Run profit", "When the game starts (the 20 seconds message) it counts the Crowns your items are worth; "
             + "when you die or leave, it says what you made. Move the HUD with /mg gui.", () -> rg.runProfit, x -> rg.runProfit = x));
@@ -160,9 +160,9 @@ public final class ConfigScreen {
     }
 
     private static List<Row> vanillaBars() {
-        Config.Ravenguard rg = c().ravenguard;
+        Config.Ravengard rg = c().ravenguard;
         List<Row> r = new ArrayList<>();
-        r.add(Row.toggle("Vanilla bars", "Ravenguard's health bar becomes 10 hearts (each one 10% of your health) and its stamina bar the hunger bar. "
+        r.add(Row.toggle("Vanilla bars", "Ravengard's health bar becomes 10 hearts (each one 10% of your health) and its stamina bar the hunger bar. "
             + "Pictures from your resource pack, or the game's hardcore hearts. Only on your screen.", () -> rg.vanillaBars, x -> rg.vanillaBars = x));
         r.add(Row.toggle("Numbers above", "Your health and stamina (130/312) as text. Move and resize them with /mg gui.", () -> rg.barNumbers, x -> rg.barNumbers = x));
         return r;
@@ -435,12 +435,12 @@ public final class ConfigScreen {
     private static List<Row> theme() {
         Config.Misc m = c().misc;
         List<Row> r = new ArrayList<>();
-        r.add(Row.cycle("Theme", "How the Meowguard menus and HUD panels look.", new String[]{"Galaxy", "Gray", "Cat", "Custom"}, () -> {
+        r.add(Row.cycle("Theme", "How the Meowgard menus and HUD panels look.", new String[]{"Galaxy", "Gray", "Cat", "Custom"}, () -> {
             for (int i = 0; i < THEMES.length; i++) if (THEMES[i] == dev.meowguard.gui.Look.theme()) return i;
             return 0;
         }, x -> m.theme = THEMES[x]));
         r.add(Row.num("Opacity", "How solid the menu windows are. Lower lets the game show through.", 20, 100, 5, () -> m.opacity, x -> m.opacity = x).fmt(x -> x + "%"));
-        r.add(Row.toggle("Text shadow", "A shadow under the text in Meowguard HUDs and menus, so it's easier to read.", () -> m.textShadow, x -> m.textShadow = x));
+        r.add(Row.toggle("Text shadow", "A shadow under the text in Meowgard HUDs and menus, so it's easier to read.", () -> m.textShadow, x -> m.textShadow = x));
         r.add(Row.num("HUD opacity", "How solid the HUD panels are (every HUD, and the HUD-style tab list and scoreboard). Lower lets the game show through.", 0, 100, 5, () -> m.hudOpacity, x -> m.hudOpacity = x).fmt(x -> x + "%"));
         r.add(Row.num("Brightness", "How bright the menus and HUD panels are. Turn it down if the Cat theme is too bright; text flips to light when it gets dark.", 30, 100, 5, () -> m.brightness, x -> m.brightness = x).fmt(x -> x + "%"));
         if (m.theme == 4) {
@@ -477,9 +477,9 @@ public final class ConfigScreen {
         r.add(Row.toggle("Mod chat messages", "Status messages like 'Coal Clicker ON'.", () -> m.modMessages, x -> m.modMessages = x));
         r.add(Row.cycle("HUD marker", "What sits at the left of every HUD.", new String[]{"Line", "✦", "Nothing"}, () -> c().misc.hudMarker, x -> c().misc.hudMarker = x));
         r.add(Row.header("Updates"));
-        r.add(Row.toggle("Auto-update", "Downloads new Meowguard versions and installs them when you close the game.", () -> m.autoUpdate, x -> m.autoUpdate = x));
+        r.add(Row.toggle("Auto-update", "Downloads new Meowgard versions and installs them when you close the game.", () -> m.autoUpdate, x -> m.autoUpdate = x));
         r.add(Row.button("Check now", "You're on " + dev.meowguard.core.Updater.version() + ".", dev.meowguard.core.Updater::status, () -> dev.meowguard.core.Updater.check(true)));
-        r.add(Row.key("Open Meowguard key", "Same as /meowguard.", () -> m.keySettings, x -> m.keySettings = x));
+        r.add(Row.key("Open Meowgard key", "Same as /meowguard.", () -> m.keySettings, x -> m.keySettings = x));
         return r;
     }
 

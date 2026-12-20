@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * The Meowguard menu: a box over a space background. With several pages it has a sidebar
+ * The Meowgard menu: a box over a space background. With several pages it has a sidebar
  * (pages grouped under categories that fold) and a search bar that looks through every setting.
  * Click a row to change it (left/right click on numbers and choices, Shift for bigger steps). Esc goes back.
  */
@@ -40,7 +40,7 @@ public class RowScreen extends Screen {
     /** A sidebar line: a category (tab -1), a folder (tab -2) or a page; [fold] is what folds it; [depth] its indent. */
     private record Side(String label, String fold, int tab, int y, int h, int depth) {}
 
-    // shared with the other Meowguard screens
+    // shared with the other Meowgard screens
     static int BG = 0xD0101216, PANEL = 0xA0101222, ROW = 0xA01A1D2C, ROW_HOVER = 0xD02E3450,
         ACCENT = 0xFFE58CFF, TEXT = 0xFFE8E8EC, DIM = 0xFF9AA0B8, ON = 0xFF3DDC84, OFF = 0xFFE05555, HEAD = 0xFFFFC857;
     // the boxed menu
@@ -246,7 +246,7 @@ public class RowScreen extends Screen {
             g.fill(sx, sy, sx + sw, sy + 16, 0x90000000);
             g.outline(sx, sy, sw, 16, focused ? ACCENT : BORDER);
             Look.tex(g, "search", sx + 3, sy + 3, 10, 10, 11, 11);
-            if (query.isEmpty()) g.text(font, title.getString().equals("Meowguard") ? "Search settings…" : "Search…", search.getX() + (focused ? 6 : 0), search.getY(), FAINT, false);
+            if (query.isEmpty()) g.text(font, title.getString().equals("Meowgard") ? "Search settings…" : "Search…", search.getX() + (focused ? 6 : 0), search.getY(), FAINT, false);
             drawSidebar(g, mx, my);
             String pageTitle = searching() ? "Search results" : tabs.get(tab).name();
             g.text(font, "§l" + pageTitle, listX() + 2, pageTitleY(), TEXT, true);

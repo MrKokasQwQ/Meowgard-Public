@@ -19,9 +19,9 @@ import org.slf4j.LoggerFactory;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
-/** Meowguard: Kokito's mod for Hypixel's Ravenguard. This class only wires things up: ticks, chat, keys, commands. */
+/** Meowgard: Kokito's mod for Hypixel's Ravengard. This class only wires things up: ticks, chat, keys, commands. */
 public final class Meow implements ClientModInitializer {
-    public static final Logger LOG = LoggerFactory.getLogger("Meowguard");
+    public static final Logger LOG = LoggerFactory.getLogger("Meowgard");
 
     @Override
     public void onInitializeClient() {
@@ -69,7 +69,7 @@ public final class Meow implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> dev.meowguard.ravenguard.RunTracker.onLeave());
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registry) -> commands(dispatcher));
-        LOG.info("Meowguard loaded");
+        LOG.info("Meowgard loaded");
     }
 
     /** The mod's own keybinds. Only while no menu or chat is open. */
@@ -96,7 +96,7 @@ public final class Meow implements ClientModInitializer {
 
     private static void commands(CommandDispatcher<FabricClientCommandSource> d) {
         // /meowguard (/mg for short): not /meow, so it doesn't clash with Meowtils
-        for (String name : new String[]{"meowguard", "mg"}) {
+        for (String name : new String[]{"meowgard", "mg"}) {
             LiteralArgumentBuilder<FabricClientCommandSource> root = literal(name).executes(c -> { ConfigScreen.open(); return 1; });
             root.then(literal("gui").executes(c -> {
                 Minecraft mc = Minecraft.getInstance();

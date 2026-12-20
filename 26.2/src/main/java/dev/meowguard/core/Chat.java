@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 
 /** All mod chat output. log() = status chatter (can be muted), reply() = answers to commands. */
 public final class Chat {
-    public static final String PREFIX = "§d[Meowguard] §7";
+    public static final String PREFIX = "§d[Meowgard] §7";
     private Chat() {}
 
     public static void log(Component message) { if (Config.get().misc.modMessages) send(message); }

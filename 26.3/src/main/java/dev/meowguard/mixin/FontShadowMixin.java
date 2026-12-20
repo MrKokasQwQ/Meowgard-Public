@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Meowguard' smooth fonts get a half-size shadow: the normal one is a whole pixel-block away and looks like dark lines. */
+/** Meowgard' smooth fonts get a half-size shadow: the normal one is a whole pixel-block away and looks like dark lines. */
 @Mixin(targets = "net.minecraft.client.gui.Font$PreparedTextBuilder")
 public class FontShadowMixin {
     @ModifyExpressionValue(method = "accept(ILnet/minecraft/network/chat/Style;Lnet/minecraft/client/gui/font/glyphs/BakedGlyph;)Z",

@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Text fields on Meowguard' own screens get the Meowguard look. Other screens are untouched. */
+/** Text fields on Meowgard' own screens get the Meowgard look. Other screens are untouched. */
 @Mixin(EditBox.class)
 public abstract class EditBoxThemeMixin {
     @WrapOperation(method = "extractWidgetRenderState", require = 0, at = @At(value = "INVOKE",

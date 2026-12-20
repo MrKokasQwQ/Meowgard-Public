@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 public final class AutoMeow {
     private AutoMeow() {}
 
-    /** A cat word on its own (so "Meowguard" or "homeowner" don't count). */
+    /** A cat word on its own (so "Meowgard" or "homeowner" don't count). */
     private static final Pattern CAT = Pattern.compile("(?i)(?<![a-z])(me+o+w+|mr+e*o+w+|mr+a+o+w+|mr+p+|nya+)(?![a-z])");
     private static final String NAME = "([A-Za-z0-9_]{1,16})";
     private static final String RANK = "(?:\\[[A-Z+]+\\] )?";

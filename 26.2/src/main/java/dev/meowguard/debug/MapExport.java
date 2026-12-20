@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * `/mg mapexport`: copies Ravenguard's map pictures out of the server resource pack your game already loaded (for the
+ * `/mg mapexport`: copies Ravengard's map pictures out of the server resource pack your game already loaded (for the
  * map pathfinder): the ravengard font file (which character is which picture), a list of all its pictures with sizes,
  * and the 8 biggest pictures, to config/meowguard/mapexport/. Only reads files on your PC; nothing is sent.
  */

@@ -64,7 +64,7 @@ public final class ArmorColors {
                 if (c == null) c = top(img, 8, 0);
                 if (c != null) SKIN_TOP.put(url, c);
             } catch (Exception ignored) {}
-        }, "Meowguard armor colour");
+        }, "Meowgard armor colour");
         t.setDaemon(true);
         t.start();
     }

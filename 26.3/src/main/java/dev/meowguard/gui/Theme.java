@@ -4,7 +4,7 @@ import dev.meowguard.core.Config;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** The one Meowguard look: menus are a bordered box with space inside, HUD panels are dark with a pink edge. */
+/** The one Meowgard look: menus are a bordered box with space inside, HUD panels are dark with a pink edge. */
 public final class Theme {
     /** HUD colours: set for the theme by Look.palette(). */
     public static int ACCENT = 0xFFE58CFF, TITLE = 0xFFF3C6FF, TEXT = 0xFFE8E8EC, DIM = 0xFF9AA0B8, FAINT = 0xFF5F6580, HUD_EDGE = 0xFFE58CFF,
@@ -62,7 +62,7 @@ public final class Theme {
         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, 7, 7, best, best, best, best, color | 0xFF000000);
     }
 
-    /** A Meowguard screen is open (its buttons and text fields get this look). */
+    /** A Meowgard screen is open (its buttons and text fields get this look). */
     public static boolean ownScreen() {
         var s = net.minecraft.client.Minecraft.getInstance().gui.screen();
         return s != null && s.getClass().getName().startsWith("dev.meowguard.");

@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 
-/** The space picture inside the Meowguard menu boxes (an original, generated image shipped in the jar). */
+/** The space picture inside the Meowgard menu boxes (an original, generated image shipped in the jar). */
 public final class SpaceBackground {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("meowguard", "textures/gui/space.png");
     private static final int TW = 1280, TH = 720;

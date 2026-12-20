@@ -52,7 +52,7 @@ public final class Config {
                 saveNow();
             }
         } catch (Exception e) {
-            Meow.LOG.error("Meowguard: could not read config, using defaults", e);
+            Meow.LOG.error("Meowgard: could not read config, using defaults", e);
         }
     }
 
@@ -79,7 +79,7 @@ public final class Config {
             Files.writeString(tmp, GSON.toJson(root));
             Files.move(tmp, FILE, StandardCopyOption.REPLACE_EXISTING);
         } catch (Exception e) {
-            Meow.LOG.error("Meowguard: could not save config", e);
+            Meow.LOG.error("Meowgard: could not save config", e);
         }
     }
 
@@ -92,7 +92,7 @@ public final class Config {
         public Discord discord = new Discord();
         public Misc misc = new Misc();
         public Cosmetics cosmetics = new Cosmetics();
-        public Ravenguard ravenguard = new Ravenguard();
+        public Ravengard ravenguard = new Ravengard();
         public Map<String, HudPos> hud = new LinkedHashMap<>();
     }
 
@@ -232,8 +232,8 @@ public final class Config {
         public float vmSwingX = 1, vmSwingY = 1, vmSwingZ = 1;
     }
 
-    public static final class Ravenguard {
-        /** Ravenguard's health and stamina bars drawn as hearts and a hunger bar; their numbers in small text above. */
+    public static final class Ravengard {
+        /** Ravengard's health and stamina bars drawn as hearts and a hunger bar; their numbers in small text above. */
         public boolean vanillaBars = false, barNumbers = true;
         /** Run Profit: Crowns brought into a run vs. what you leave with (HUD + a chat line when it ends). */
         public boolean runProfit = true;

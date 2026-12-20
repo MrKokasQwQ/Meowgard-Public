@@ -6,4 +6,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = "Meowguard"
+rootProject.name = "Meowgard"

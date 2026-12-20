@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The Meowguard menu: categories down the left, each category's features as a grid of cards, and a feature's
+ * The Meowgard menu: categories down the left, each category's features as a grid of cards, and a feature's
  * settings in a panel in the middle when you click its card. Smooth font (Inter, OFL), rounded corners.
  * The toggle on a card turns the feature on or off. Typing anywhere searches every feature and setting.
  */
@@ -73,7 +73,7 @@ public class MenuScreen extends Screen {
     private String tip = "";
 
     public MenuScreen(Screen parent, List<Category> cats) {
-        super(Component.literal("Meowguard"));
+        super(Component.literal("Meowgard"));
         this.parent = parent;
         this.cats = cats;
         if (cat >= cats.size()) cat = 0;
@@ -307,8 +307,8 @@ public class MenuScreen extends Screen {
         g.enableScissor(x, y, x + SIDE_W, y + wh);   // rounded only on the window's side, no divider line
         rr(g, x + 1, y + 1, SIDE_W + 8, wh - 2, 7, SIDE);
         g.disableScissor();
-        text(g, b("Meowguard"), x + 16, y + 16, TXT, 1.45f);
-        Component titleC = smooth() ? Component.literal("Meowguard").withStyle(st -> st.withFont(TITLE[fam()][fontScale()])) : b("Meowguard");
+        text(g, b("Meowgard"), x + 16, y + 16, TXT, 1.45f);
+        Component titleC = smooth() ? Component.literal("Meowgard").withStyle(st -> st.withFont(TITLE[fam()][fontScale()])) : b("Meowgard");
         SpaceBackground.image(g, Identifier.fromNamespaceAndPath("meowguard", "textures/gui/cat_badge.png"), x + 16 + w(titleC) + 6, y + 12, 18, 18);
         boolean modal = open != null;
         for (int i = 0; i < cats.size(); i++) {

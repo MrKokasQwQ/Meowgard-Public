@@ -34,10 +34,10 @@ public final class RunTracker {
     private static boolean inRun;
     private static long inRunSince;
 
-    /** HUD says dungeon (true) / town (false), or null with no Ravenguard HUD line. */
+    /** HUD says dungeon (true) / town (false), or null with no Ravengard HUD line. */
     private static Boolean hudDungeon;
 
-    /** In a dungeon: Ravenguard's HUD line decides when it's there (#FEFD08 pieces: town = clock + a place name like
+    /** In a dungeon: Ravengard's HUD line decides when it's there (#FEFD08 pieces: town = clock + a place name like
      *  "Ravenport", dungeon = only a timer and numbers), else the start message until death/leave. */
     /** Clears the session total and the current run's numbers (button + /mg profit reset). */
     public static void reset() {

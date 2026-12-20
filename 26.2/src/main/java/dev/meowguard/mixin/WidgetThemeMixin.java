@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Buttons on Meowguard' own screens get the Meowguard look instead of the grey stone one. Other screens are untouched. */
+/** Buttons on Meowgard' own screens get the Meowgard look instead of the grey stone one. Other screens are untouched. */
 @Mixin(AbstractButton.class)
 public abstract class WidgetThemeMixin {
     @WrapOperation(method = "extractDefaultSprite", at = @At(value = "INVOKE",

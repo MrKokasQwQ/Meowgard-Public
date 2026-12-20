@@ -1,4 +1,4 @@
-# Meowguard Spotify bridge (Windows only). Reads what Spotify is playing the same way zk does: from
+# Meowgard Spotify bridge (Windows only). Reads what Spotify is playing the same way zk does: from
 # Windows' own media controls (what the volume flyout shows), so nothing has to be linked or installed.
 # One process for the whole game (not a new one every second): it prints one line a second and looks
 # for prev / next / toggle in a small file the mod writes. Talks to nothing on the network, and stops

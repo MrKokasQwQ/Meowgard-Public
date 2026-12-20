@@ -88,7 +88,7 @@ public final class DiscordStatus {
         if (d.picture != null && !d.picture.isBlank()) {
             JsonObject assets = new JsonObject();
             assets.addProperty("large_image", d.picture.trim());
-            assets.addProperty("large_text", "Ravenguard");
+            assets.addProperty("large_text", "Ravengard");
             activity.add("assets", assets);
         }
         wantedJson = activity.toString();
@@ -158,7 +158,7 @@ public final class DiscordStatus {
                 lastError = e.getMessage() == null ? e.toString() : e.getMessage();
                 connected = false;
                 if (pipe != null) { pipe.close(); pipe = null; }
-                Meow.LOG.debug("Meowguard: Discord status: {}", lastError);
+                Meow.LOG.debug("Meowgard: Discord status: {}", lastError);
             }
         }
     }

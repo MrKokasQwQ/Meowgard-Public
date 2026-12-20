@@ -29,7 +29,7 @@ public final class VisualWords {
 
     private static List<Config.WordRule> rules() {
         Config.ChatCfg c = Config.get().chat;
-        if (paused || !c.visualWords || c.words.isEmpty() || dev.meowguard.gui.Theme.ownScreen()) return List.of();   // not inside Meowguard' own menus (the word list would edit itself)
+        if (paused || !c.visualWords || c.words.isEmpty() || dev.meowguard.gui.Theme.ownScreen()) return List.of();   // not inside Meowgard' own menus (the word list would edit itself)
         int h = 0;
         for (Config.WordRule w : c.words) h = 31 * h + (w.enabled ? 1 : 0) + w.phrase.hashCode() * 7 + w.replacement.hashCode() * 13 + (w.caseSensitive ? 2 : 0);
         if (cachedRules == null || h != cachedHash) {

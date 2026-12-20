@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Ravenguard's loot and chests are item displays (a floating custom model) with an invisible clickable box (an
+ * Ravengard's loot and chests are item displays (a floating custom model) with an invisible clickable box (an
  * interaction entity) on the same block; decorations are item displays with no clickable box. Each clickable box that
  * has an item display on its block gets an outline. Mobs are also displays + a clickable box, but their models are
  * "hypixel_ravengard:entity/..." (only with the Mobs option), except sleeping mimics ("...mimic..."), drawn in the mimic colour.

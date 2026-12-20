@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "meowguard-test",
   "version": "1",
-  "name": "Meowguard Test",
+  "name": "Meowgard Test",
   "environment": "client",
-  "entrypoints": { "fabric-client-gametest": ["dev.meowguard.test.MeowguardGameTest"] }
+  "entrypoints": { "fabric-client-gametest": ["dev.meowguard.test.MeowgardGameTest"] }
 }

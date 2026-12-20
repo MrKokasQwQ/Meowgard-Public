@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
 /** Loads a world with the cosmetics and viewmodel on, opens a few menu pages, takes screenshots. */
-public class MeowguardGameTest implements FabricClientGameTest {
+public class MeowgardGameTest implements FabricClientGameTest {
     private static void page(ClientGameTestContext ctx, String name) {
         ctx.setScreen(() -> { var sc = (dev.meowguard.gui.MenuScreen) dev.meowguard.gui.ConfigScreen.create(null); sc.showPage(name); return sc; });
         ctx.waitTicks(3);
@@ -32,7 +32,7 @@ public class MeowguardGameTest implements FabricClientGameTest {
             && "NOTHING".equals(r.discord.line2) && r.misc.theme == 0 && r.misc.keySettings == -1
             && java.nio.file.Files.exists(Config.DIR.resolve("capes/mine.png"));
         if (!ok) throw new AssertionError("Meowtils import wrong: " + java.nio.file.Files.readString(Config.DIR.resolve("config.json")));
-        System.out.println("MEOWGUARD IMPORT OK");
+        System.out.println("MEOWGARD IMPORT OK");
     }
 
     @Override
@@ -70,16 +70,16 @@ public class MeowguardGameTest implements FabricClientGameTest {
             ctx.takeScreenshot("01b_loot");
             ctx.runOnClient(mc -> dev.meowguard.ravenguard.DungeonMap.testForce = "crypt");
             ctx.waitTicks(45);
-            ctx.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            ctx.getInput().holdKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
             ctx.waitTicks(3);
-            ctx.runOnClient(mc -> { dev.meowguard.ravenguard.DungeonMap.mouseMove(-200, -160); dev.meowguard.ravenguard.DungeonMap.click(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); });
+            ctx.runOnClient(mc -> { dev.meowguard.ravenguard.DungeonMap.mouseMove(-200, -160); dev.meowguard.ravenguard.DungeonMap.click(0); });
             ctx.waitTicks(15);
             ctx.takeScreenshot("01c_map");
             ctx.runOnClient(mc -> dev.meowguard.ravenguard.DungeonMap.scroll(1));
             ctx.runOnClient(mc -> dev.meowguard.ravenguard.DungeonMap.scroll(1));
             ctx.waitTicks(3);
             ctx.takeScreenshot("01d_map_zoom");
-            ctx.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            ctx.getInput().releaseKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
             ctx.waitTicks(5);
             ctx.takeScreenshot("01e_path_world");
             // parry helper: a goblin sound followed by a hit on you, 3 times -> learned; 4th time shows PARRY
@@ -104,7 +104,7 @@ public class MeowguardGameTest implements FabricClientGameTest {
             page(ctx, "Discord Status");
             page(ctx, "Visual Words");
             ctx.setScreen(() -> null);
-            // a fake Ravenguard HUD line: health 130/312, stamina 55/100, then the clock (must stay)
+            // a fake Ravengard HUD line: health 130/312, stamina 55/100, then the clock (must stay)
             for (String cmd : new String[]{"scoreboard objectives add hud dummy {text:\"PROTOTYPE\"}", "scoreboard objectives setdisplay sidebar hud",
                     "team add rg", "team modify rg prefix {text:\"\",extra:[{text:\"130/312\",color:\"#FEFD04\"},{text:\"55/100\",color:\"#FEFD06\"},{text:\" 00:40 Ravenport\",color:\"#FEFD08\"}]}",
                     "team join rg fake", "scoreboard players set fake hud 1", "gamemode adventure @a"})
