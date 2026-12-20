@@ -23,9 +23,10 @@ Plus: Spotify HUD, Discord status, command keybinds, chat tweaks, chat rules, em
 hide armor, cat ears/tail, capes, auras and pets (cosmetics are only on your own screen).
 
 ## Helping test the Parry Helper
-Play a few dungeons with it on, then send these two files from your `.minecraft/config/meowguard/` folder:
+Play a few dungeons with it on, then send these three files from your `.minecraft/config/meowguard/` folder:
 - `parry.json` (what it learned)
 - `parry-log.txt` (every attack sound, hit and warning, with times)
+- `parry-rec.txt` (how the mob that hit you moved in the 2.5 seconds before the hit; up to 30 MB)
 
 Also say what felt wrong (too early, too late, wrong HEAVY, etc.).
 
