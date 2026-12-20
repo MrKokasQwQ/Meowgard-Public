@@ -1,0 +1,10 @@
+Meowguard - quality of life mod for Hypixel's Ravenguard. GPL-3.0-or-later (see LICENSE).
+Parts are taken from these open-source mods:
+  NoFrills (WhatYouThing)    - viewmodel, chat rules, command keybinds - GPL-3.0
+  SkyHanni (hannibal002)     - visual words - LGPL-2.1
+Pictures and fonts:
+  Twemoji (Twitter / jdecked) - emoji pictures - CC-BY 4.0
+  Fredoka (The Fredoka Project Authors) - menu font - SIL OFL 1.1 (font/fredoka-OFL.txt)
+  "Slime" pack by Lin-ain (itch.io, free to use) - slime pet sprites
+Written from scratch: everything Ravenguard (bars, run profit, highlights, attack helper, parry helper, dungeon map),
+Spotify HUD, Discord status, the menus.

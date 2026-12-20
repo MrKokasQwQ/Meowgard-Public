@@ -1,0 +1,1246 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f332.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue100"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f333.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue101"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f36a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue102"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f382.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue103"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f389.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue104"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f3c6.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue105"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f41f.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue106"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f431.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue107"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f436.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue108"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f440.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue109"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f448.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue10a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f449.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue10b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f44b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue10c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f44c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue10d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f44d.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue10e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f44e.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue10f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f44f.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue110"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f451.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue111"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f47b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue112"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f47d.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue113"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f480.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue114"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f485.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue115"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f48b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue116"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f48e.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue117"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f494.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue118"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f495.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue119"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f496.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue11a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f499.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue11b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f49a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue11c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f49b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue11d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f49c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue11e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f4a5.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue11f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f4a9.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue120"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f4aa.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue121"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f4af.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue122"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f4b0.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue123"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f4b8.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue124"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f525.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue125"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f595.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue126"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f5a4.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue127"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f5e3.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue128"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f5ff.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue129"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f601.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue12a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f602.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue12b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f603.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue12c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f604.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue12d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f605.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue12e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f606.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue12f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f607.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue130"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f609.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue131"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f60a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue132"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f60b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue133"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f60c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue134"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f60d.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue135"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f60e.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue136"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f60f.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue137"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f610.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue138"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f611.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue139"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f612.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue13a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f613.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue13b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f614.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue13c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f615.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue13d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f618.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue13e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f61b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue13f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f61e.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue140"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f620.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue141"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f621.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue142"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f622.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue143"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f624.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue144"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f626.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue145"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f629.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue146"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f62a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue147"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f62b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue148"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f62c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue149"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f62d.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue14a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f631.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue14b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f633.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue14c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f634.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue14d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f637.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue14e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f638.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue14f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f639.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue150"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f63b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue151"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f63e.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue152"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f63f.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue153"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f641.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue154"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f642.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue155"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f643.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue156"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f644.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue157"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f648.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue158"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f649.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue159"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f64a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue15a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f64c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue15b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f64f.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue15c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f680.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue15d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f910.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue15e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f911.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue15f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f913.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue160"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f914.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue161"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f916.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue162"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f917.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue163"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f91d.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue164"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f920.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue165"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f921.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue166"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f922.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue167"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f923.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue168"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f929.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue169"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f92a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue16a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f92b.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue16b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f92f.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue16c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f971.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue16d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f972.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue16e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f973.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue16f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f974.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue170"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f975.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue171"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f976.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue172"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f979.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue173"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f97a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue174"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f98a.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue175"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1f9d0.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue176"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1fa77.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue177"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1fa93.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue178"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1fae0.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue179"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/1fae1.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue17a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/203c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue17b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2615.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue17c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/261d.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue17d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2620.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue17e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/26a0.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue17f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/26a1.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue180"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/26cf.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue181"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2705.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue182"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/270c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue183"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2728.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue184"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/274c.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue185"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2753.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue186"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2757.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue187"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2764.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue188"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "meowguard:emoji/2b50.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue189"
+   ]
+  }
+ ]
+}
