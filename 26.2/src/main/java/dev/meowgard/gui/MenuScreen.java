@@ -109,6 +109,20 @@ public class MenuScreen extends Screen {
 
     private static final java.util.Map<String, Boolean> HAS_ICON = new java.util.HashMap<>();
     private static void icon(GuiGraphicsExtractor g, String name, float x, float y, float size) {
+        int bar = name.indexOf('|');
+        if (bar > 0) {   // "⚔|FFAA55": a symbol from the game's own font (how the emoji look in Minecraft chat), tinted.
+            // Exactly 2x (each font pixel = one whole GUI pixel, always 16 big) on whole-pixel spots: any other size makes
+            // some pixels doubled and others single (the "rough" look)
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            Component c = Component.literal(name.substring(0, bar)).withStyle(st -> st.withFont(FontDescription.DEFAULT));
+            int w = Math.max(1, font.width(c) - 1);
+            g.pose().pushMatrix();
+            g.pose().translate(Math.round(x + (size - 16) / 2f) + Math.round((16 - w * 2) / 2f), Math.round(y + (size - 16) / 2f) + 1);
+            g.pose().scale(2, 2);
+            g.text(font, c, 0, 0, 0xFF000000 | Integer.parseInt(name.substring(bar + 1), 16), false);
+            g.pose().popMatrix();
+            return;
+        }
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(size / 16f, size / 16f);

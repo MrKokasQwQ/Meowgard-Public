@@ -33,38 +33,38 @@ public final class ConfigScreen {
 
     public static Screen create(Screen parent) {
         return new MenuScreen(parent, List.of(
-            cat("Ravengard", "iron_sword",
-                f("Vanilla Bars", "totem_of_undying", "Health as hearts and stamina as the hunger bar", ConfigScreen::vanillaBars),
-                f("Run Profit", "gold_ingot", "Crowns you made each run", ConfigScreen::runProfit),
-                f("Crafting", "crafting_table", "Track crafts: materials listed, outlined and protected", ConfigScreen::crafting),
-                f("Ability Timers", "clock", "Your R and F abilities: active and cooldown timers", ConfigScreen::abilityHud),
-                f("Highlights", "ender_eye", "Outlines loot, chests, mimics and mobs in dungeons", ConfigScreen::lootHighlight),
-                f("Attack Helper", "iron_axe", "Crosshair changes colour when your hit is fully charged", ConfigScreen::attackHelper),
-                f("Parry Helper", "shield", "Learns mob attacks, tells you when to parry", ConfigScreen::parryHelper),
-                f("Dungeon Map", "filled_map", "Hold Tab, click a spot, get the fastest way there", ConfigScreen::dungeonMap)),
-            cat("Visuals", "nether_star",
-                f("Viewmodel", "item_frame", "Where your held item sits, only in your view", ConfigScreen::viewmodel),
-                f("Visual Words", "name_tag", "Swap words in chat and on items", ConfigScreen::words),
-                f("Hide Armor", "iron_chestplate", "Hide the armor you wear, with a key", ConfigScreen::hideArmor)),
-            cat("Chat", "writable_book",
-                f("Chat", "paper", "Longer chat, kept chat, repeated messages counted", ConfigScreen::chat),
-                f("Chat Rules", "book", "Hide, recolour or react to chat messages", ConfigScreen::chatRules),
-                f("Emojis", "pink_dye", "Discord emojis like :sob: drawn in chat", ConfigScreen::emojis),
-                f("Chat Filters", "hopper", "Hides spammy messages", ConfigScreen::chatFilters),
-                f("Auto Meower", "music_disc_cat", "Someone meows, you meow back, wherever they said it", ConfigScreen::autoMeow)),
-            cat("Cosmetics", "armor_stand",
-                f("Cat Ears", "music_disc_cat", "Little pixel cat ears that flick", ConfigScreen::catEars),
-                f("Cat Tail", "string", "A tail that swishes, more when you walk", ConfigScreen::catTail),
-                f("Capes", "elytra", "Animated capes, or your own image", ConfigScreen::capes),
-                f("Auras", "glowstone_dust", "Bats, hearts, sparkles or cats around you", ConfigScreen::auras),
-                f("Pets", "cod", "A little cat floating by your shoulder", ConfigScreen::pets)),
-            cat("Misc", "clock",
-                f("Command Keybinds", "redstone", "Keys that run commands", ConfigScreen::commandBinds),
-                f("Item Protection", "totem_of_undying", "Stops protected items being dropped or sold", ConfigScreen::protection),
-                f("Spotify", "music_disc_cat", "What's playing, with keys to skip", ConfigScreen::spotify),
-                f("Discord Status", "ender_pearl", "Shows what you're doing on Discord", ConfigScreen::discord),
-                f("Theme", "magenta_dye", "Galaxy, Gray, Cat or your own colours", ConfigScreen::theme),
-                f("HUD", "painting", "Move and style the on-screen displays", ConfigScreen::hud))));
+            cat("Ravengard", "🦇|C9B6FF",
+                f("Vanilla Bars", "❤|FF5555", "Health as hearts and stamina as the hunger bar", ConfigScreen::vanillaBars),
+                f("Run Profit", "💰|FFD54A", "Crowns you made each run", ConfigScreen::runProfit),
+                f("Crafting", "🔨|D9A066", "Track crafts: materials listed, outlined and protected", ConfigScreen::crafting),
+                f("Ability Timers", "⏳|7FD8FF", "Your R and F abilities: active and cooldown timers", ConfigScreen::abilityHud),
+                f("Highlights", "★|FFF27A", "Outlines loot, chests, mimics and mobs in dungeons", ConfigScreen::lootHighlight),
+                f("Attack Helper", "🪓|E0E0E0", "Crosshair changes colour when your hit is fully charged", ConfigScreen::attackHelper),
+                f("Parry Helper", "⛨|9FB4FF", "Learns mob attacks, tells you when to parry", ConfigScreen::parryHelper),
+                f("Dungeon Map", "🗺|8FE08F", "Hold Tab, click a spot, get the fastest way there", ConfigScreen::dungeonMap)),
+            cat("Visuals", "🌟|D49BFF",
+                f("Viewmodel", "👁|FFD3A8", "Where your held item sits, only in your view", ConfigScreen::viewmodel),
+                f("Visual Words", "📝|FFFFFF", "Swap words in chat and on items", ConfigScreen::words),
+                f("Hide Armor", "👕|B8B8B8", "Hide the armor you wear, with a key", ConfigScreen::hideArmor)),
+            cat("Chat", "💬|FFFFFF",
+                f("Chat", "✉|DDDDDD", "Longer chat, kept chat, repeated messages counted", ConfigScreen::chat),
+                f("Chat Rules", "⚖|FF8A65", "Hide, recolour or react to chat messages", ConfigScreen::chatRules),
+                f("Emojis", "😺|FFE066", "Discord emojis like :sob: drawn in chat", ConfigScreen::emojis),
+                f("Chat Filters", "⛔|FF6B6B", "Hides spammy messages", ConfigScreen::chatFilters),
+                f("Auto Meower", "🎵|FFB3D9", "Someone meows, you meow back, wherever they said it", ConfigScreen::autoMeow)),
+            cat("Cosmetics", "✿|FF9AD5",
+                f("Cat Ears", "🐈|FFB3D9", "Little pixel cat ears that flick", ConfigScreen::catEars),
+                f("Cat Tail", "🌀|FFB3D9", "A tail that swishes, more when you walk", ConfigScreen::catTail),
+                f("Capes", "🚩|B07CFF", "Animated capes, or your own image", ConfigScreen::capes),
+                f("Auras", "✴|FFF27A", "Bats, hearts, sparkles or cats around you", ConfigScreen::auras),
+                f("Pets", "🐾|FF7EB6", "A little cat floating by your shoulder", ConfigScreen::pets)),
+            cat("Misc", "🛠|BBBBBB",
+                f("Command Keybinds", "🔑|DDDDDD", "Keys that run commands", ConfigScreen::commandBinds),
+                f("Item Protection", "🔒|FFD54A", "Stops protected items being dropped or sold", ConfigScreen::protection),
+                f("Spotify", "♪|1ED760", "What's playing, with keys to skip", ConfigScreen::spotify),
+                f("Discord Status", "👾|8FA1FF", "Shows what you're doing on Discord", ConfigScreen::discord),
+                f("Theme", "🌓|C08CFF", "Galaxy, Gray, Cat or your own colours", ConfigScreen::theme),
+                f("HUD", "✥|9AD0FF", "Move and style the on-screen displays", ConfigScreen::hud))));
     }
 
     private static MenuScreen.Category cat(String name, String icon, MenuScreen.Feature... fs) { return new MenuScreen.Category(name, icon, List.of(fs)); }
@@ -131,6 +131,8 @@ public final class ConfigScreen {
         List<Row> r = new ArrayList<>();
         r.add(Row.toggle("Ability timers", "Shows your R and F abilities in dungeons. Blue while one is active, grey while it cools down (from the item's lore; an earring's Ability Cooldown Reduction counts). Move it with /mg gui.",
             () -> rg.abilityHud, x -> rg.abilityHud = x));
+        r.add(Row.toggle("Hide Hypixel's icons", "Hides Hypixel's own two ability diamonds (they can't be moved) while these timers are on.",
+            () -> rg.hideHypixelAbilities, x -> rg.hideHypixelAbilities = x));
         return r;
     }
 
@@ -157,11 +159,11 @@ public final class ConfigScreen {
         r.add(Row.button("Mimic colour", "Sleeping mimics (like the pink bottle) get this colour. Chest mimics look and sound like normal chests until you click them, so they can't be shown.",
             () -> String.format(java.util.Locale.ROOT, "#%06X", rg.mimicColor),
             () -> go(new ColorPickerScreen(current(), "Mimic colour", rg.mimicColor, x -> rg.mimicColor = x))).swatch(() -> rg.mimicColor));
-        r.add(Row.cycle("Loot style", "Box = outline of the clickable box; Filled box = also filled; Glow = outline around the model itself (like the glowing effect); Glow + filled box = both.", new String[]{"Box", "Filled box", "Glow (model outline)", "Glow + filled box"}, () -> rg.lootStyle, x -> rg.lootStyle = x));
-        r.add(Row.cycle("Mimic style", "", new String[]{"Box", "Filled box", "Glow (model outline)", "Glow + filled box"}, () -> rg.mimicStyle, x -> rg.mimicStyle = x));
+        r.add(Row.cycle("Loot style", "Box = outline of the clickable box; Filled box = also filled; Glow = outline around the model itself (like the glowing effect); Glow + filled box = both.", new String[]{"Box", "Filled", "Glow", "Glow+fill"}, () -> rg.lootStyle, x -> rg.lootStyle = x));
+        r.add(Row.cycle("Mimic style", "", new String[]{"Box", "Filled", "Glow", "Glow+fill"}, () -> rg.mimicStyle, x -> rg.mimicStyle = x));
         r.add(Row.toggle("Mobs", "Also outline mobs.", () -> rg.mobHighlight, x -> rg.mobHighlight = x));
         r.add(Row.toggle("Boss portal", "Outlines the boss portal in its own colour (uses the Loot style).", () -> rg.bossPortal, x -> rg.bossPortal = x));
-        r.add(Row.cycle("Mob style", "", new String[]{"Box", "Filled box", "Glow (model outline)", "Glow + filled box"}, () -> rg.mobStyle, x -> rg.mobStyle = x));
+        r.add(Row.cycle("Mob style", "", new String[]{"Box", "Filled", "Glow", "Glow+fill"}, () -> rg.mobStyle, x -> rg.mobStyle = x));
         r.add(Row.button("Mob colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.mobColor),
             () -> go(new ColorPickerScreen(current(), "Mob colour", rg.mobColor, x -> rg.mobColor = x))).swatch(() -> rg.mobColor));
         return r;
@@ -219,7 +221,7 @@ public final class ConfigScreen {
         if ("CUSTOM".equals(d.line2)) r.add(Row.text("Second line text", "", () -> d.line2Text, x -> d.line2Text = x));
         r.add(Row.toggle("Show time played", "", () -> d.showTime, x -> d.showTime = x));
         r.add(Row.button("Status", "Discord has to be open on this computer.", () -> d.enabled ? dev.meowgard.discord.DiscordStatus.status() : "off", () -> {}));
-        r.add(Row.text("Discord app id", "Your own Discord application (discord.com/developers): its name is what your status shows. Empty = Meowtils' app.", () -> d.appId, x -> d.appId = x.trim()));
+        r.add(Row.text("Discord app id", "Your own Discord application (discord.com/developers): its name is what your status shows. Empty = the built-in Ravengard app (crypt / ruins / spawn pictures).", () -> d.appId, x -> d.appId = x.trim()));
         r.add(Row.text("Picture", "The name of a picture uploaded to that app's Rich Presence art. Empty = none.", () -> d.picture, x -> d.picture = x.trim()));
         r.add(Row.toggle("Pictures by place", "Uses the pictures named crypt, ruins and town from your app instead (upload those 3).", () -> d.placePictures, x -> d.placePictures = x));
         return r;

@@ -3,6 +3,7 @@ package dev.meowgard.ravengard;
 import dev.meowgard.core.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.meowgard.core.Chat;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -80,9 +81,18 @@ public final class ItemValues {
         g.fill(x - 1, y, x, y + 16, c); g.fill(x + 16, y, x + 17, y + 16, c);
     }
 
+    /** Menu buttons that show a crown price (the Materials "Expand" button): no value, no outline. */
+    private static boolean button(ItemStack st) {
+        if (Chat.strip(st.getHoverName().getString()).contains("Expand")) return true;
+        var lore = st.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore == null) return false;
+        for (Component l : lore.lines()) { String t = l.getString(); if (t.contains("Click to") || t.contains("click to expand")) return true; }
+        return false;
+    }
+
     public static void slot(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
         var rg = Config.get().ravengard;
-        if (stack == null || stack.isEmpty()) return;
+        if (stack == null || stack.isEmpty() || button(stack)) return;
         if (Crafts.needed(stack)) outline(g, x, y, 0xFF000000 | rg.craftColor);
         int v = RunTracker.crowns(stack);
         if (v <= 0) return;

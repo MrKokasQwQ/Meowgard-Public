@@ -287,6 +287,10 @@ public final class Config {
         public int valuableMin = 20, valuableColor = 0xFFD54A;
         /** Tracked crafts (Crafts): hover a blueprint in the Crafting menu and press craftKey (default C). */
         public java.util.List<Craft> crafts = new java.util.ArrayList<>();
+        /** Ravengard's Materials bag: item name -> count (from the Materials menu / blueprint tooltips). */
+        public java.util.Map<String, Integer> matBag = new java.util.HashMap<>();
+        /** Hide Hypixel's own R/F ability icons while Ability Timers is on. */
+        public boolean hideHypixelAbilities = true;
         public int craftKey = 67, craftColor = 0x5EE85E;
         /** Parry Helper: learns each mob's attack sounds and timing, shows PARRY / HEAVY with a countdown. */
         public boolean parryHelper = true;

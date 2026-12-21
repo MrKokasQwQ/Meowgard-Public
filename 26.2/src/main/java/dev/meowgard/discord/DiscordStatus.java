@@ -37,7 +37,8 @@ import java.util.UUID;
  */
 public final class DiscordStatus {
     /** Meowtils' Discord app (it shows "Meowtils"): used when no own app id is set, like Meowtils does. */
-    private static final String DEFAULT_APP = "1093298182735282176";
+    /** Kokito's own "Ravengard" app (pictures crypt / ruins / spawn), so it no longer clashes with Meowtils' app. */
+    private static final String DEFAULT_APP = "1584440443804848254";
     public static final String[] LINES = {"NOTHING", "CUSTOM", "ITEM", "PLACE"};
     public static final String[] LINE_NAMES = {"Nothing", "Custom text", "Held item", "Where you are"};
 
@@ -67,7 +68,8 @@ public final class DiscordStatus {
 
     private static void build(Minecraft mc) {
         Config.Discord d = Config.get().discord;
-        if (!d.enabled || mc.player == null || !onHypixel(mc)) {
+        // only in Ravengard (town or dungeon): elsewhere on Hypixel Meowtils' own status shows
+        if (!d.enabled || mc.player == null || !onHypixel(mc) || !dev.meowgard.ravengard.RunTracker.inRavengard()) {
             if (!wantedClear) sessionStart = System.currentTimeMillis() / 1000L;
             wantedClear = true;
             wantedJson = null;
@@ -87,10 +89,12 @@ public final class DiscordStatus {
             ts.addProperty("start", sessionStart);
             activity.add("timestamps", ts);
         }
-        if (d.picture != null && !d.picture.isBlank()) {
+        boolean builtIn = d.appId == null || d.appId.isBlank();
+        if (builtIn || d.picture != null && !d.picture.isBlank()) {
             JsonObject assets = new JsonObject();
-            // "Pictures by place": pictures named crypt / ruins / town in the app's Rich Presence art
-            assets.addProperty("large_image", d.placePictures ? (place() == null ? "town" : place()) : d.picture.trim());
+            // pictures by place: the built-in app has crypt / ruins / spawn; your own app: crypt / ruins / town
+            assets.addProperty("large_image", builtIn ? (place() == null ? "spawn" : place())
+                : d.placePictures ? (place() == null ? "town" : place()) : d.picture.trim());
             assets.addProperty("large_text", "Ravengard");
             activity.add("assets", assets);
         }

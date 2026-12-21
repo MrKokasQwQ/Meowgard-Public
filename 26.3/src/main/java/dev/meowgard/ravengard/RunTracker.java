@@ -47,6 +47,9 @@ public final class RunTracker {
         Chat.info("Run profit reset.");
     }
 
+    /** In Ravengard at all (its HUD line is there, town or dungeon). */
+    public static boolean inRavengard() { return hudDungeon != null || inRun; }
+
     public static boolean inRun() { return hudDungeon != null ? hudDungeon : inRun; }
 
     private static Boolean readHud(Minecraft mc) {

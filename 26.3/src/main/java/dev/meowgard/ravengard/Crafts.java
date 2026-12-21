@@ -37,7 +37,7 @@ public final class Crafts {
 
     public static void init() {
         Hud.addLines("rg_crafts", "Crafting", 4, 240, () -> RunTracker.inRun() || !Config.get().ravengard.crafts.isEmpty(), Crafts::lines,
-            () -> List.of(Component.literal("§f§lHealth Potion"), mat("Golden Leaf Root", 0, 2), mat("Empty Vial", 1, 1)));
+            () -> List.of(Component.literal("⚗ ").withStyle(st -> st.withFont(FontDescription.DEFAULT).withColor(0xC890FF)).append(Component.literal("§f§lHealth Potion")), mat("Golden Leaf Root", 0, 2), mat("Empty Vial", 1, 1)));
     }
 
     private static List<Component> lines() {
@@ -45,7 +45,7 @@ public final class Crafts {
         if (list.isEmpty()) return null;
         List<Component> l = new ArrayList<>();
         for (Config.Craft c : list) {
-            l.add(Component.literal("§f§l" + c.name));
+            l.add(Component.literal("⚗ ").withStyle(st -> st.withFont(FontDescription.DEFAULT).withColor(0xC890FF)).append(Component.literal("§f§l" + c.name)));
             for (Config.Mat m : c.mats) l.add(mat(m.name, have(m.name), m.need));
         }
         return l;
@@ -61,6 +61,19 @@ public final class Crafts {
 
     /** How many of an item (by name) you carry. */
     public static int have(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return 0;
+        int n = 0;
+        var inv = mc.player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            if (!st.isEmpty() && Chat.strip(st.getHoverName().getString()).equals(name)) n += st.getCount();
+        }
+        // + what sits in Ravengard's Materials bag (read when you open it, or from a blueprint's "(n/m)" lines)
+        return n + Config.get().ravengard.matBag.getOrDefault(name, 0);
+    }
+
+    private static int carried(String name) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return 0;
         int n = 0;
@@ -89,6 +102,18 @@ public final class Crafts {
     }
 
     public static void tick(Minecraft mc) {
+        // the Materials menu (his screenshot): its own slots are the bag; remember the counts
+        if (mc.gui.screen() instanceof AbstractContainerScreen<?> ms && ms.getTitle().getString().contains("Materials") && mc.player != null) {
+            java.util.Map<String, Integer> bag = new java.util.HashMap<>();
+            for (var sl : ms.getMenu().slots) {
+                if (sl.container == mc.player.getInventory() || !sl.hasItem()) continue;
+                ItemStack st = sl.getItem();
+                if (st.get(DataComponents.LORE) == null || Chat.strip(st.getHoverName().getString()).contains("Expand")) continue;
+                bag.merge(Chat.strip(st.getHoverName().getString()).trim(), st.getCount(), Integer::sum);
+            }
+            var cur = Config.get().ravengard.matBag;
+            if (!bag.equals(cur)) { cur.clear(); cur.putAll(bag); Config.save(); }
+        }
         int key = Config.get().ravengard.craftKey;
         if (key < 0 || Keys.pressedMods(key) < 0) return;
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s)) return;
@@ -145,7 +170,14 @@ public final class Crafts {
         for (Component c : lines) {
             String t = c.getString();
             Matcher m = MAT.matcher(Chat.strip(t));
-            if (m.find() && Integer.parseInt(m.group(2)) >= Integer.parseInt(m.group(3)) && t.strip().endsWith(")"))
+            boolean found = m.find();
+            if (found) {   // Hypixel's own count (it includes the Materials bag): the bag holds whatever you don't carry
+                String n = m.group(1).trim();
+                int bag = Math.max(0, Integer.parseInt(m.group(2)) - carried(n));
+                var cur = Config.get().ravengard.matBag;
+                if (bag < 50 && !Integer.valueOf(bag).equals(cur.getOrDefault(n, 0))) { cur.put(n, bag); Config.save(); }
+            }
+            if (found && Integer.parseInt(m.group(2)) >= Integer.parseInt(m.group(3)) && t.strip().endsWith(")"))
                 out.add(c.copy().append(Component.literal(" ")).append(CHECK.copy()));
             else out.add(c);
         }

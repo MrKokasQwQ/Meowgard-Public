@@ -52,7 +52,9 @@ public final class AbilityHud {
     }
 
     public static void tick(Minecraft mc) {
-        if (mc.player == null || !on()) return;
+        if (mc.player == null || !Config.get().ravengard.abilityHud) return;
+        if (tick % 10 == 0) fromMenu(mc);   // also in town (the Main Menu is there)
+        if (!on()) { tick++; return; }
         if (tick++ % 20 == 0) scan(mc);
         long now = System.currentTimeMillis();
         boolean free = mc.gui.screen() == null;
@@ -130,6 +132,10 @@ public final class AbilityHud {
             else if (f.isEmpty()) f = st;
         }
         reduction = red;
+        // Hypixel bug (his report): after swapping an ability in the Main Menu the inventory keeps the old one until you
+        // click it, so what a menu showed wins until the inventory agrees again
+        if (menuR != null) { if (!r.isEmpty() && same(r, menuR)) menuR = null; else r = menuR; }
+        if (menuF != null) { if (!f.isEmpty() && same(f, menuF)) menuF = null; else f = menuF; }
         set(R, r);
         set(F, f);
     }
@@ -143,6 +149,70 @@ public final class AbilityHud {
             b.append(s.label).append(": ").append(s.stack.isEmpty() ? "nothing found" : Chat.strip(s.stack.getHoverName().getString())
                 + " (cooldown " + s.cooldown + "s, active " + (s.nextAttack ? "until next attack" : s.duration + "s") + ")").append("\n");
         return b.append("Cooldown reduction: ").append(reduction).append("%, in a run: ").append(RunTracker.inRun()).toString();
+    }
+
+    private static ItemStack menuR, menuF;
+
+    // ------------------------------------------------------------------ hiding Hypixel's own R/F icons
+    private static Component hideFrom, hideOut;
+
+    /** Ravengard's HUD line without the R and F pieces (groups holding the drop / swap-hands keybind: Hypixel's two
+     *  ability diamonds), while our movable Ability Timers are on. Only what you see. */
+    public static Component hideIcons(Component line) {
+        var rg = Config.get().ravengard;
+        if (!rg.abilityHud || !rg.hideHypixelAbilities || !hasAbilityKey(line)) return line;
+        if (line == hideFrom) return hideOut;
+        hideFrom = line;
+        Component out = strip(line);
+        hideOut = out == null ? Component.empty() : out;
+        return hideOut;
+    }
+
+    private static boolean abilityKey(Component c) {
+        return c.getContents() instanceof net.minecraft.network.chat.contents.KeybindContents k
+            && (k.getName().equals("key.drop") || k.getName().equals("key.swapOffhand"));
+    }
+
+    private static boolean hasAbilityKey(Component c) {
+        if (abilityKey(c)) return true;
+        for (Component s : c.getSiblings()) if (hasAbilityKey(s)) return true;
+        return false;
+    }
+
+    private static Component strip(Component c) {
+        for (Component s : c.getSiblings()) if (abilityKey(s)) return null;   // the R / F group
+        if (abilityKey(c)) return null;
+        net.minecraft.network.chat.MutableComponent copy = net.minecraft.network.chat.MutableComponent.create(c.getContents()).setStyle(c.getStyle());
+        for (Component s : c.getSiblings()) { Component f = strip(s); if (f != null) copy.append(f); }
+        return copy;
+    }
+
+    private static boolean same(ItemStack a, ItemStack b) {
+        return Chat.strip(a.getHoverName().getString()).equals(Chat.strip(b.getHoverName().getString()));
+    }
+
+    /** The abilities a menu shows (Main Menu's right side), outside your own inventory slots. */
+    private static void fromMenu(Minecraft mc) {
+        if (!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> s)
+            || s instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) return;
+        String rKey = mc.options.keyDrop.getTranslatedKeyMessage().getString();
+        String fKey = mc.options.keySwapOffhand.getTranslatedKeyMessage().getString();
+        ItemStack r = null, f = null;
+        for (var sl : s.getMenu().slots) {
+            if (sl.container == mc.player.getInventory() || !sl.hasItem()) continue;
+            ItemLore lore = sl.getItem().get(DataComponents.LORE);
+            if (lore == null) continue;
+            Matcher pk = PRESS.matcher(String.join("\n", lore.lines().stream().map(Component::getString).toList()));
+            if (!pk.find()) continue;
+            String key = pk.group(1);
+            if (key.equalsIgnoreCase(fKey) || key.equalsIgnoreCase("F")) { if (f == null) f = sl.getItem().copy(); }
+            else if (key.equalsIgnoreCase(rKey) || key.equalsIgnoreCase("R")) { if (r == null) r = sl.getItem().copy(); }
+        }
+        if (r == null && f == null) return;
+        boolean changed = false;
+        if (r != null && (R.stack.isEmpty() || !same(R.stack, r))) { menuR = r; changed = true; }
+        if (f != null && (F.stack.isEmpty() || !same(F.stack, f))) { menuF = f; changed = true; }
+        if (changed) scan(mc);
     }
 
     private static void set(Slot s, ItemStack st) {
