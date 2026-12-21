@@ -34,6 +34,10 @@ public final class LootHighlight {
     /** Sound hook (unused for now: mimic chests make no sound before you click them; checked in his logs). */
     public static void onSound(String id, double x, double y, double z) {}
 
+    private static final Set<Integer> VALUABLE = new HashSet<>(), CRAFT = new HashSet<>();
+    private static final Set<Long> craftAt = new HashSet<>();
+    private static final java.util.Map<Long, Integer> worth = new java.util.HashMap<>();
+
     public static void init() { WorldRender.add(LootHighlight::render); }
 
     public static void tick(Minecraft mc) {
@@ -41,24 +45,91 @@ public final class LootHighlight {
         TARGETS.clear();
         MIMICS.clear();
         MOBS.clear();
+        VALUABLE.clear();
+        CRAFT.clear();
+        craftAt.clear();
+        worth.clear();
+        GLOW.clear();
+        bossAt.clear();
+        byPos.clear();
         if (!Config.get().ravengard.lootHighlight || !RunTracker.inRun() || mc.level == null || mc.player == null) return;
         AABB area = mc.player.getBoundingBox().inflate(48);
         Set<Long> displays = new HashSet<>();
-        List<Entity> mobParts = new ArrayList<>(), mimicParts = new ArrayList<>();
+        List<Entity> mobParts = new ArrayList<>(), mimicParts = new ArrayList<>(), bossParts = new ArrayList<>();
+        BOSS.clear();
         List<Interaction> boxes = new ArrayList<>();
         for (Entity e : mc.level.getEntities(mc.player, area, x -> x instanceof Display.ItemDisplay || x instanceof Interaction)) {
             if (e instanceof Interaction i) { boxes.add(i); continue; }
             String m = model(e);
             if (m != null && m.contains("/gameplay/entity/")) continue;   // skeleton spikes ("splinter"): not loot
+            // boss portal (his /mg look: model item/gameplay/portals/miniboss/boss_portal_goblin, leather_boots, 2x scale,
+            // clickable box 3x5 below it); its colour = the item's dye (Hypixel recolours them), else green
+            if (m != null && m.contains("boss_portal")) { if (Config.get().ravengard.bossPortal) bossParts.add(e); continue; }
             if (m != null && m.startsWith("hypixel_ravengard:entity/")) (m.contains("mimic") ? mimicParts : mobParts).add(e);
-            else displays.add(e.blockPosition().asLong());
+            else {
+                displays.add(e.blockPosition().asLong());
+                byPos.computeIfAbsent(e.blockPosition().asLong(), k -> new ArrayList<>()).add(e);
+                int v = ItemValues.worldValue(e);
+                if (v > 0) worth.merge(e.blockPosition().asLong(), v, Math::max);
+                if (ItemValues.craftMaterial(e)) craftAt.add(e.blockPosition().asLong());
+            }
         }
         for (Interaction i : boxes) {
             AABB near = i.getBoundingBox().inflate(0.5);
-            if (any(mimicParts, near)) { TARGETS.add(i.getId()); MIMICS.add(i.getId()); }
+            Entity boss = first(bossParts, i.getBoundingBox().inflate(0.5));
+            if (boss != null) {
+                TARGETS.add(i.getId());
+                var dye = boss instanceof Display.ItemDisplay d ? d.getItemStack().get(net.minecraft.core.component.DataComponents.DYED_COLOR) : null;
+                BOSS.put(i.getId(), dye != null && (dye.rgb() & 0xFFFFFF) != 0xFFFFFF ? dye.rgb() & 0xFFFFFF : 0x55FF55);
+                bossAt.put(i.getId(), boss);
+            }
+            else if (any(mimicParts, near)) { TARGETS.add(i.getId()); MIMICS.add(i.getId()); }
             else if (any(mobParts, near)) { if (Config.get().ravengard.mobHighlight) { TARGETS.add(i.getId()); MOBS.add(i.getId()); } }
-            else if (displays.contains(i.blockPosition().asLong())) TARGETS.add(i.getId());
+            else if (displays.contains(i.blockPosition().asLong())) {
+                TARGETS.add(i.getId());
+                var rg = Config.get().ravengard;
+                if (craftAt.contains(i.blockPosition().asLong())) CRAFT.add(i.getId());
+                else if (rg.valuable && worth.getOrDefault(i.blockPosition().asLong(), 0) >= rg.valuableMin) VALUABLE.add(i.getId());
+            }
         }
+        for (Interaction i : boxes) if (TARGETS.contains(i.getId())) glow(i, mobParts, mimicParts);
+    }
+
+    /** Display entity id -> outline colour, for the "Glow" styles (MinecraftGlowMixin). */
+    public static final java.util.Map<Integer, Integer> GLOW = new java.util.HashMap<>();
+    private static final java.util.Map<Long, List<Entity>> byPos = new java.util.HashMap<>();
+
+    /** 0 box, 1 filled box, 2 glow (outline of the model itself), 3 glow + filled box. */
+    private static int style(int id) {
+        var rg = Config.get().ravengard;
+        return MIMICS.contains(id) ? rg.mimicStyle : MOBS.contains(id) ? rg.mobStyle : rg.lootStyle;
+    }
+
+    private static int colour(int id) {
+        var rg = Config.get().ravengard;
+        if (BOSS.containsKey(id)) return BOSS.get(id);
+        return CRAFT.contains(id) ? rg.craftColor : VALUABLE.contains(id) ? rg.valuableColor : MIMICS.contains(id) ? rg.mimicColor : MOBS.contains(id) ? rg.mobColor : rg.lootColor;
+    }
+
+    private static void glow(Interaction i, List<Entity> mobParts, List<Entity> mimicParts) {
+        int id = i.getId();
+        if (style(id) < 2) return;
+        List<Entity> parts = new ArrayList<>();
+        AABB near = i.getBoundingBox().inflate(0.5);
+        if (BOSS.containsKey(id)) parts.add(bossAt.get(id));
+        else if (MIMICS.contains(id)) { for (Entity e : mimicParts) if (near.contains(e.position())) parts.add(e); }
+        else if (MOBS.contains(id)) { for (Entity e : mobParts) if (near.contains(e.position())) parts.add(e); }
+        else parts.addAll(byPos.getOrDefault(i.blockPosition().asLong(), List.of()));
+        for (Entity e : parts) GLOW.put(e.getId(), colour(id));
+    }
+
+    /** Boss portal box id -> its colour, and its display. */
+    private static final java.util.Map<Integer, Integer> BOSS = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Entity> bossAt = new java.util.HashMap<>();
+
+    private static Entity first(List<Entity> parts, AABB box) {
+        for (Entity e : parts) if (box.contains(e.position())) return e;
+        return null;
     }
 
     private static boolean any(List<Entity> parts, AABB box) {
@@ -91,9 +162,14 @@ public final class LootHighlight {
             Entity e = mc.level.getEntity(id);
             if (e == null) continue;
             var rg = Config.get().ravengard;
-            int c = MIMICS.contains(id) ? rg.mimicColor : MOBS.contains(id) ? rg.mobColor : rg.lootColor;
+            int c = colour(id), st = style(id);
+            if (st == 2) continue;   // glow only
             float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
             AABB box = e.getBoundingBox().inflate(0.03);
+            if (st == 1 || st == 3) SeeThroughBoxRenderer.fill(quads, pose,
+                (float) (box.minX - cam.x), (float) (box.minY - cam.y), (float) (box.minZ - cam.z),
+                (float) (box.maxX - cam.x), (float) (box.maxY - cam.y), (float) (box.maxZ - cam.z), r, g, b, 0.25f);
+            if (st == 3) continue;
             SeeThroughBoxRenderer.outline(quads, pose,
                 (float) (box.minX - cam.x), (float) (box.minY - cam.y), (float) (box.minZ - cam.z),
                 (float) (box.maxX - cam.x), (float) (box.maxY - cam.y), (float) (box.maxZ - cam.z), r, g, b, 1f);

@@ -102,10 +102,35 @@ public final class RunTracker {
         for (Component line : lore.lines()) {
             Matcher m = CROWNS.matcher(Chat.strip(line.getString()));
             if (m.find()) {
+                if (crownIcon == null) crownIcon = icon(line);
                 try { return Integer.parseInt(m.group(1).replace(",", "")) * stack.getCount(); } catch (NumberFormatException ignored) {}
             }
         }
         return 0;
+    }
+
+    /** Ravengard's crown symbol, copied from the first "<crown>5 Crowns" lore line we read (its own font/colour). */
+    private static Component crownIcon;
+    public static Component crownIcon() { return crownIcon; }
+
+    private static Component icon(Component line) {
+        Component[] out = {null};
+        line.visit((style, text) -> {
+            String t = text.strip();
+            if (!t.isEmpty() && !Character.isDigit(t.charAt(0)) && !t.startsWith("Crown")) {
+                out[0] = Component.literal(t.split("[\\d ]")[0]).withStyle(style);
+                return java.util.Optional.of(Boolean.TRUE);
+            }
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        return out[0] == null || out[0].getString().isEmpty() ? null : out[0];
+    }
+
+    /** "<crown>n" in yellow, or "n Crowns" before we've seen the symbol. */
+    private static Component amount(String label, int n, String colour) {
+        var c = Component.literal(label);
+        if (crownIcon != null) return c.append(crownIcon.copy()).append(Component.literal(colour + n));
+        return c.append(Component.literal(colour + n));
     }
 
     /** Your inventory's worth: hotbar, inventory, armor and offhand. */
@@ -116,8 +141,34 @@ public final class RunTracker {
         return sum;
     }
 
+    private static final Pattern ESCAPED = Pattern.compile("^(\\S+) has escaped with \\D*([\\d,]+)!?$");
+    private static final Pattern DEFEATED = Pattern.compile("^(\\S+) was defeated by .+$");
+
+    private static final Pattern QUEUE = Pattern.compile("^(?:Successfully queued for|Queueing for) (Solos?|Trios?)\\b");
+    /** "Solo" / "Trios" from the last queue message, or null. */
+    public static String mode;
+
     public static void onChat(String plain) {
-        if (!plain.trim().equals(START)) return;
+        String t = plain.trim();
+        Minecraft m0 = Minecraft.getInstance();
+        String me = m0.player == null ? null : m0.player.getGameProfile().name();
+        Matcher em = ESCAPED.matcher(t), dm = DEFEATED.matcher(t);
+        // "<you> has escaped with <crown>483!": the exact loot you left with (escaping turns you into a spectator
+        // ghost, which used to count as a death)
+        if (em.find() && em.group(1).equals(me)) {
+            if (active) { try { now = Integer.parseInt(em.group(2).replace(",", "")); } catch (NumberFormatException ignored) {} end(false); }
+            return;
+        }
+        if (dm.find() && dm.group(1).equals(me)) {
+            if (m0.player != null) DungeonMap.died(m0.player.getX(), m0.player.getZ());
+            if (active) end(true);
+            return;
+        }
+        // "Successfully queued for Solo!" / "Queueing for Trios..." (his screenshot): solo or trios, for Discord
+        Matcher qm = QUEUE.matcher(t);
+        if (qm.find()) { mode = qm.group(1).toLowerCase(java.util.Locale.ROOT).startsWith("solo") ? "Solo" : "Trios"; return; }
+        if (!t.equals(START)) return;
+        DungeonMap.died(Double.NaN, 0);
         inRun = true;
         inRunSince = System.currentTimeMillis();
         if (!Config.get().ravengard.runProfit) return;
@@ -144,12 +195,15 @@ public final class RunTracker {
         // a sudden drop to 0 keeps what you had (Kokito's clip: Now 118, then "left with 0")
         int v = inventoryValue(mc);
         if (v > 0 || now == 0) now = v;
+        var items = new ArrayList<ItemStack>();
+        for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) items.add(mc.player.getInventory().getItem(i));
+        ItemValues.learn(items);
     }
     private static boolean sawDungeon;
 
     private static boolean dead(Minecraft mc) {
-        return mc.player.isDeadOrDying() || mc.gui.screen() instanceof DeathScreen
-            || (mc.gameMode != null && mc.gameMode.getPlayerMode() == GameType.SPECTATOR);
+        // not spectator mode: escaping turns you into a spectator ghost too (deaths come from the chat message)
+        return mc.player.isDeadOrDying() || mc.gui.screen() instanceof DeathScreen;
     }
 
     /** You joined another server or left: the run is over (a moment after the start is still the same run). */
@@ -169,15 +223,21 @@ public final class RunTracker {
         else Chat.info("§aRun over §7(" + time + "): left with §e" + now + " Crowns§7. Profit: " + signed(profit) + " §7(you brought §e" + brought + "§7)");
     }
 
+    private static net.minecraft.network.chat.MutableComponent title() {
+        var t = Component.literal("");
+        if (crownIcon != null) t.append(crownIcon.copy()).append(Component.literal(" "));
+        return t.append(Component.literal("§6§lRun Profit"));
+    }
+
     private static List<Component> lines() {
         if (!active && runs == 0) return null;
         List<Component> l = new ArrayList<>();
         if (active) {
-            l.add(Component.literal("§6§lRun Profit §7(" + time(System.currentTimeMillis() - startedAt) + ")"));
-            l.add(Component.literal("§7Brought: §e" + brought));
-            l.add(Component.literal("§7Now: §e" + now));
+            l.add(title().append(Component.literal(" §7(" + time(System.currentTimeMillis() - startedAt) + ")")));
+            l.add(amount("§7Brought: ", brought, "§e"));
+            l.add(amount("§7Now: ", now, "§e"));
             l.add(Component.literal("§7Profit: " + signed(now - brought)));
-        } else l.add(Component.literal("§6§lRun Profit"));
+        } else l.add(title());
         if (runs > 0) l.add(Component.literal("§8Total: " + signed(total) + " §8(" + runs + (runs == 1 ? " run)" : " runs)")));
         return l;
     }

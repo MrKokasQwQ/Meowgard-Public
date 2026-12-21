@@ -1,5 +1,7 @@
 package dev.meowgard.ravengard;
 
+import dev.meowgard.core.Chat;
+
 import dev.meowgard.core.Config;
 import dev.meowgard.core.Hud;
 import net.minecraft.client.Minecraft;
@@ -24,8 +26,9 @@ import java.util.regex.Pattern;
 public final class AbilityHud {
     private AbilityHud() {}
 
+    private static final Pattern PRESS = Pattern.compile("Press (\\S+) to use");
     private static final Pattern COOLDOWN = Pattern.compile("Cooldown:\\s*(\\d+(?:\\.\\d+)?)\\s*s");
-    private static final Pattern DURATION = Pattern.compile("(?:over|for)\\s+(\\d+(?:\\.\\d+)?)\\s+seconds?");
+    private static final Pattern DURATION = Pattern.compile("(?:over|for)\\s+(?:the\\s+next\\s+)?(\\d+(?:\\.\\d+)?)\\s+seconds?");
     private static final Pattern REDUCTION = Pattern.compile("\\+(\\d+(?:\\.\\d+)?)%\\s*Ability Cooldown Reduction");
 
     private static final class Slot {
@@ -80,7 +83,9 @@ public final class AbilityHud {
     }
 
     private static void use(Slot s, long now) {
-        long cd = (long) (s.cooldown * 1000 * (1 - reduction / 100));
+        // his /mg abilities with a 2% earring: the lore itself already says the shorter time (25s -> 24s, 50s -> 49s),
+        // so the reduction isn't applied again
+        long cd = (long) (s.cooldown * 1000);
         s.cdStart = now;
         s.cdEnd = now + cd;
         s.activeEnd = s.duration > 0 ? now + (long) (s.duration * 1000) : s.nextAttack ? s.cdEnd : now;
@@ -98,13 +103,46 @@ public final class AbilityHud {
             if (lore == null) continue;
             String text = String.join("\n", lore.lines().stream().map(Component::getString).toList());
             Matcher m = REDUCTION.matcher(text);
-            if (m.find()) red = Math.max(red, Double.parseDouble(m.group(1)));
-            if (text.contains("Press " + rKey + " to use")) r = st;
-            else if (text.contains("Press " + fKey + " to use")) f = st;
+            // Kokito: an earring's reduction counts only in the earring slot (accessory row = inventory 9-12), any other
+            // item's (mage weapons) only while you hold it
+            boolean earring = text.contains("EARRING") || Chat.strip(st.getHoverName().getString()).contains("Earring");
+            boolean counts = earring ? i >= 9 && i <= 12 : i == inv.getSelectedSlot();
+            if (counts && m.find()) red = Math.max(red, Double.parseDouble(m.group(1)));
+            // his tooltips: "Ability: Charge" ... "Cooldown: 25s" ... "Press R to use!" (the key name is whatever the
+            // lore says; not always your own key name, so any "Press X to use" counts)
+            Matcher pk = PRESS.matcher(text);
+            if (!pk.find()) continue;
+            String key = pk.group(1);
+            if (key.equalsIgnoreCase(rKey) || key.equalsIgnoreCase("R")) { if (r.isEmpty()) r = st; }
+            else if (key.equalsIgnoreCase(fKey) || key.equalsIgnoreCase("F")) { if (f.isEmpty()) f = st; }
+            else if (r.isEmpty()) r = st; else if (f.isEmpty()) f = st;
+        }
+        // the two ability icons may sit in menu slots outside the normal inventory (next to the armor)
+        if (r.isEmpty() || f.isEmpty()) for (var sl : mc.player.inventoryMenu.slots) {
+            ItemStack st = sl.getItem();
+            if (st == r || st == f) continue;
+            ItemLore lore = st.get(DataComponents.LORE);
+            if (lore == null) continue;
+            Matcher pk = PRESS.matcher(String.join("\n", lore.lines().stream().map(Component::getString).toList()));
+            if (!pk.find()) continue;
+            String key = pk.group(1);
+            if (r.isEmpty() && !key.equalsIgnoreCase(fKey) && !key.equalsIgnoreCase("F")) r = st;
+            else if (f.isEmpty()) f = st;
         }
         reduction = red;
         set(R, r);
         set(F, f);
+    }
+
+    /** /mg abilities: what the timers found (to check in game). */
+    public static String report() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) scan(mc);
+        StringBuilder b = new StringBuilder();
+        for (Slot s : new Slot[]{R, F})
+            b.append(s.label).append(": ").append(s.stack.isEmpty() ? "nothing found" : Chat.strip(s.stack.getHoverName().getString())
+                + " (cooldown " + s.cooldown + "s, active " + (s.nextAttack ? "until next attack" : s.duration + "s") + ")").append("\n");
+        return b.append("Cooldown reduction: ").append(reduction).append("%, in a run: ").append(RunTracker.inRun()).toString();
     }
 
     private static void set(Slot s, ItemStack st) {

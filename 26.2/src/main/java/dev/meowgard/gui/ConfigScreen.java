@@ -36,6 +36,7 @@ public final class ConfigScreen {
             cat("Ravengard", "iron_sword",
                 f("Vanilla Bars", "totem_of_undying", "Health as hearts and stamina as the hunger bar", ConfigScreen::vanillaBars),
                 f("Run Profit", "gold_ingot", "Crowns you made each run", ConfigScreen::runProfit),
+                f("Crafting", "crafting_table", "Track crafts: materials listed, outlined and protected", ConfigScreen::crafting),
                 f("Ability Timers", "clock", "Your R and F abilities: active and cooldown timers", ConfigScreen::abilityHud),
                 f("Highlights", "ender_eye", "Outlines loot, chests, mimics and mobs in dungeons", ConfigScreen::lootHighlight),
                 f("Attack Helper", "iron_axe", "Crosshair changes colour when your hit is fully charged", ConfigScreen::attackHelper),
@@ -115,7 +116,10 @@ public final class ConfigScreen {
         List<Row> r = new ArrayList<>();
         r.add(Row.toggle("Dungeon map", "Hold Tab in a dungeon: the mouse moves a cursor instead of your camera, scroll zooms, left click picks where to go, right click clears it. Turn off to get Ravengard's own Tab map back.",
             () -> rg.map, x -> rg.map = x));
-        r.add(Row.toggle("Trail in the world", "A light trail of particles along the path.", () -> rg.mapWorldLine, x -> rg.mapWorldLine = x));
+        r.add(Row.cycle("Trail in the world", "How the path shows in the world: dust particles, fewer of them (if you lag), a thin line, or off (minimap and Tab map only).",
+            new String[]{"Dust", "Fewer dust", "Line", "Off"}, () -> rg.mapWorldLine ? Math.min(2, rg.mapTrail) : 3, x -> { rg.mapTrail = x; rg.mapWorldLine = x != 3; }));
+        r.add(Row.key("Cursor key", "With the Tab map open your camera moves as usual; this key gives you the cursor to click a spot.", () -> rg.mapCursorKey, x -> rg.mapCursorKey = x));
+        r.add(Row.toggle("Cursor key toggles", "On: press the key once for the cursor, again to get your camera back. Off: hold it.", () -> rg.mapCursorToggle, x -> rg.mapCursorToggle = x));
         r.add(Row.toggle("Minimap", "Our own minimap with Hypixel's frame and your path, always on in dungeons; hides Hypixel's minimap. Move it with /mg gui.", () -> rg.miniMap, x -> rg.miniMap = x));
         r.add(Row.button("Path colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.mapPathColor),
             () -> go(new ColorPickerScreen(current(), "Path colour", rg.mapPathColor, x -> rg.mapPathColor = x))).swatch(() -> rg.mapPathColor));
@@ -153,9 +157,26 @@ public final class ConfigScreen {
         r.add(Row.button("Mimic colour", "Sleeping mimics (like the pink bottle) get this colour. Chest mimics look and sound like normal chests until you click them, so they can't be shown.",
             () -> String.format(java.util.Locale.ROOT, "#%06X", rg.mimicColor),
             () -> go(new ColorPickerScreen(current(), "Mimic colour", rg.mimicColor, x -> rg.mimicColor = x))).swatch(() -> rg.mimicColor));
+        r.add(Row.cycle("Loot style", "Box = outline of the clickable box; Filled box = also filled; Glow = outline around the model itself (like the glowing effect); Glow + filled box = both.", new String[]{"Box", "Filled box", "Glow (model outline)", "Glow + filled box"}, () -> rg.lootStyle, x -> rg.lootStyle = x));
+        r.add(Row.cycle("Mimic style", "", new String[]{"Box", "Filled box", "Glow (model outline)", "Glow + filled box"}, () -> rg.mimicStyle, x -> rg.mimicStyle = x));
         r.add(Row.toggle("Mobs", "Also outline mobs.", () -> rg.mobHighlight, x -> rg.mobHighlight = x));
+        r.add(Row.toggle("Boss portal", "Outlines the boss portal in its own colour (uses the Loot style).", () -> rg.bossPortal, x -> rg.bossPortal = x));
+        r.add(Row.cycle("Mob style", "", new String[]{"Box", "Filled box", "Glow (model outline)", "Glow + filled box"}, () -> rg.mobStyle, x -> rg.mobStyle = x));
         r.add(Row.button("Mob colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.mobColor),
             () -> go(new ColorPickerScreen(current(), "Mob colour", rg.mobColor, x -> rg.mobColor = x))).swatch(() -> rg.mobColor));
+        return r;
+    }
+
+    private static List<Row> crafting() {
+        Config.Ravengard rg = c().ravengard;
+        List<Row> r = new ArrayList<>();
+        r.add(Row.key("Track key", "In the Crafting menu, put the mouse over a blueprint and press this to track it (again to stop). "
+            + "Its materials show in the Crafting HUD (/mg gui), get an outline and are protected from selling; the protect key unprotects one.",
+            () -> rg.craftKey, x -> rg.craftKey = x));
+        r.add(Row.button("Material colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.craftColor),
+            () -> go(new ColorPickerScreen(current(), "Material colour", rg.craftColor, x -> rg.craftColor = x))).swatch(() -> rg.craftColor));
+        r.add(Row.button("Tracking", "Click to stop tracking all of them.", () -> rg.crafts.isEmpty() ? "nothing" : rg.crafts.size() + " craft" + (rg.crafts.size() == 1 ? "" : "s"),
+            () -> { rg.crafts.clear(); Config.save(); }));
         return r;
     }
 
@@ -166,6 +187,13 @@ public final class ConfigScreen {
             + "when you die or leave, it says what you made. Move the HUD with /mg gui.", () -> rg.runProfit, x -> rg.runProfit = x));
         r.add(Row.button("Reset", "Clears the session total and the current run. Same as /mg profit reset.", () -> "Reset",
             dev.meowgard.ravengard.RunTracker::reset));
+        r.add(Row.header("Item values"));
+        r.add(Row.toggle("Value on items", "Each item's crown value, small at the top of its slot in menus.", () -> rg.itemValue, x -> rg.itemValue = x));
+        r.add(Row.toggle("Outline valuable items", "Items worth at least the amount below get an outline in menus (chests too), and loot in the dungeon whose kind you've seen before.",
+            () -> rg.valuable, x -> rg.valuable = x));
+        r.add(Row.num("Valuable from", "Crowns an item has to be worth.", 1, 500, 1, () -> rg.valuableMin, x -> rg.valuableMin = x));
+        r.add(Row.button("Valuable colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.valuableColor),
+            () -> go(new ColorPickerScreen(current(), "Valuable colour", rg.valuableColor, x -> rg.valuableColor = x))).swatch(() -> rg.valuableColor));
         return r;
     }
 
@@ -191,8 +219,9 @@ public final class ConfigScreen {
         if ("CUSTOM".equals(d.line2)) r.add(Row.text("Second line text", "", () -> d.line2Text, x -> d.line2Text = x));
         r.add(Row.toggle("Show time played", "", () -> d.showTime, x -> d.showTime = x));
         r.add(Row.button("Status", "Discord has to be open on this computer.", () -> d.enabled ? dev.meowgard.discord.DiscordStatus.status() : "off", () -> {}));
-        r.add(Row.text("Discord app id", "Your Discord application (discord.com/developers): its name is what your status shows.", () -> d.appId, x -> d.appId = x.trim()));
+        r.add(Row.text("Discord app id", "Your own Discord application (discord.com/developers): its name is what your status shows. Empty = Meowtils' app.", () -> d.appId, x -> d.appId = x.trim()));
         r.add(Row.text("Picture", "The name of a picture uploaded to that app's Rich Presence art. Empty = none.", () -> d.picture, x -> d.picture = x.trim()));
+        r.add(Row.toggle("Pictures by place", "Uses the pictures named crypt, ruins and town from your app instead (upload those 3).", () -> d.placePictures, x -> d.placePictures = x));
         return r;
     }
 

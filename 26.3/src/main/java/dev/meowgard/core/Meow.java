@@ -32,6 +32,7 @@ public final class Meow implements ClientModInitializer {
         dev.meowgard.ravengard.VanillaBars.init();
         dev.meowgard.ravengard.RunTracker.init();
         dev.meowgard.ravengard.AbilityHud.init();
+        dev.meowgard.ravengard.Crafts.init();
         dev.meowgard.ravengard.LootHighlight.init();
         dev.meowgard.ravengard.DungeonMap.init();
         dev.meowgard.ravengard.ParryHelper.init();
@@ -46,6 +47,7 @@ public final class Meow implements ClientModInitializer {
             dev.meowgard.ravengard.VanillaBars.tick(mc);
             dev.meowgard.ravengard.RunTracker.tick(mc);
             dev.meowgard.ravengard.AbilityHud.tick(mc);
+            dev.meowgard.ravengard.Crafts.tick(mc);
             dev.meowgard.ravengard.LootHighlight.tick(mc);
             dev.meowgard.ravengard.DungeonMap.tick(mc);
             dev.meowgard.ravengard.ParryHelper.tick(mc);
@@ -115,6 +117,9 @@ public final class Meow implements ClientModInitializer {
                 var pl = Minecraft.getInstance().player;   // Hypixel hides F3 coords; your game still knows them (nothing is sent)
                 if (pl != null) dev.meowgard.core.Chat.info(String.format(java.util.Locale.ROOT, "You're at X %.1f  Y %.1f  Z %.1f  (map: %s)", pl.getX(), pl.getY(), pl.getZ(),
                     dev.meowgard.ravengard.DungeonMap.loaded() == null ? "none" : dev.meowgard.ravengard.DungeonMap.loaded()));
+            }); return 1; }));
+            root.then(literal("abilities").executes(c -> { Minecraft.getInstance().execute(() -> {
+                for (String l : dev.meowgard.ravengard.AbilityHud.report().split("\n")) dev.meowgard.core.Chat.info(l);
             }); return 1; }));
             root.then(literal("mapexport").executes(c -> { Minecraft.getInstance().execute(dev.meowgard.debug.MapExport::run); return 1; }));
             root.then(literal("tab").executes(c -> { Minecraft.getInstance().execute(dev.meowgard.debug.TabDump::run); return 1; }));

@@ -39,6 +39,8 @@ public final class ItemProtection {
 
     public static boolean isProtected(ItemStack stack) {
         Config.Misc m = Config.get().misc;
+        // materials of a tracked craft are protected too, unless you unprotected that one with the key
+        if (dev.meowgard.ravengard.Crafts.needed(stack) && !m.craftUnprotected.contains(uuid(stack))) return true;
         if (!m.protection || m.protectedItems.isEmpty() || stack == null || stack.isEmpty()) return false;
         String uuid = uuid(stack);
         return !uuid.isEmpty() && m.protectedItems.contains(uuid);
@@ -54,6 +56,12 @@ public final class ItemProtection {
             return;
         }
         Config.Misc m = Config.get().misc;
+        if (dev.meowgard.ravengard.Crafts.needed(stack)) {
+            if (m.craftUnprotected.remove(uuid)) Chat.info("§a" + name + " §ais protected again §7(craft material)");
+            else { m.craftUnprotected.add(uuid); Chat.info("§e" + name + " §eis no longer protected §7(craft material)"); }
+            Config.save();
+            return;
+        }
         if (m.protectedItems.remove(uuid)) Chat.info("§e" + name + " §eis no longer protected");
         else {
             m.protectedItems.add(uuid);

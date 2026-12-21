@@ -43,18 +43,29 @@ public final class DungeonMap {
 
     public static void init() {
         HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, old -> (g, delta) -> {
-            if (open()) drawBig(g); else old.extractRenderState(g, delta);
+            if (shown()) drawBig(g); else old.extractRenderState(g, delta);
         });
+        WorldRender.add(DungeonMap::line);
         dev.meowgard.core.Hud.add("rg_minimap", "Minimap", 4, 40, () -> dev.meowgard.core.Hud.editing && Config.get().ravengard.map || on() && loaded != null && (destX >= 0 || Config.get().ravengard.miniMap), DungeonMap::drawSmall);
     }
 
     static boolean on() { return Config.get().ravengard.map && RunTracker.inRun(); }
 
-    /** Tab held in a dungeon with the map loaded, no menu open. */
-    public static boolean open() {
+    /** Tab held in a dungeon with the map loaded, no menu open: our map shows (the camera still moves). */
+    public static boolean shown() {
         Minecraft mc = Minecraft.getInstance();
         boolean o = on() && loaded != null && mc.gui.screen() == null && mc.options.keyPlayerList.isDown();
-        if (!o) curX = Double.NaN;
+        if (!o) { curX = Double.NaN; cursorToggled = false; }
+        return o;
+    }
+
+    private static boolean cursorToggled;
+
+    /** The map is shown and the cursor key is held (or toggled on): the mouse moves our cursor, not the camera. */
+    public static boolean open() {
+        if (!shown()) return false;
+        var rg = Config.get().ravengard;
+        boolean o = rg.mapCursorToggle ? cursorToggled : dev.meowgard.core.Keys.isDown(rg.mapCursorKey);
         return o;
     }
 
@@ -62,9 +73,10 @@ public final class DungeonMap {
 
     public static void tick(Minecraft mc) {
         if (mc.player == null) return;
+        if (shown() && Config.get().ravengard.mapCursorToggle && dev.meowgard.core.Keys.edge("map_cursor", Config.get().ravengard.mapCursorKey)) cursorToggled = !cursorToggled;
         if (++ticks % 4 == 0) trail(mc);
         if (ticks % 10 != 0) return;
-        if (!on()) { if (loaded != null) { loaded = null; destX = -1; path = new int[0]; } portals = new int[0]; wall = warn = null; return; }
+        if (!on()) { if (loaded != null) { loaded = null; destX = -1; path = new int[0]; } portals = new int[0]; teammates = new int[0]; wall = warn = null; return; }
         readPortals(mc);
         if (ticks % 40 == 0 || loaded == null) {
             String which = which(mc);
@@ -125,6 +137,7 @@ public final class DungeonMap {
         loadArrow(mc);
         loadFrame(mc);
         loadPortals(mc);
+        loadSkull(mc);
         cost = new float[N * N];
         for (int i = 0; i < N * N; i++) {
             int c = img.getPixel(i % N, i / N);
@@ -278,14 +291,22 @@ public final class DungeonMap {
         drawWalls(g, l, t, l + s, t + s, (x, z) -> toScreen(x, z));
         float ps = (float) Math.max(0.25, s * zoom / N);
         for (int k = 0; k + 2 < portals.length; k += 3) portal(g, toScreen(portals[k] + 0.5, portals[k + 1] + 0.5), portals[k + 2], ps);
+        if (!Double.isNaN(deathX)) skull(g, toScreen(deathX + OFF, deathZ + OFF), ps);
         if (destX >= 0) mark(g, toScreen(destX + 0.5, destZ + 0.5), 0xFFFFD700, 3);
+        mates(g, (x, z) -> toScreen(x, z), (float) Math.max(0.5, Math.min(2, s * zoom / N)));
         if (mc.player != null) you(g, toScreen(mc.player.getX() + OFF, mc.player.getZ() + OFF), mc.player.getYRot(), (float) Math.max(0.5, Math.min(2, s * zoom / N)));
         g.disableScissor();
         // cursor
-        int cx = (int) curX, cy = (int) curY;
-        g.fill(cx - 4, cy, cx + 5, cy + 1, 0xFFFFFFFF);
-        g.fill(cx, cy - 4, cx + 1, cy + 5, 0xFFFFFFFF);
-        g.text(mc.font, "Click: go here   Right click: clear   Scroll: zoom", l, t + s + 4, 0xFFAAAAAA, true);
+        if (open()) {
+            ensureCursor();
+            int cx = (int) curX, cy = (int) curY;
+            g.fill(cx - 4, cy, cx + 5, cy + 1, 0xFFFFFFFF);
+            g.fill(cx, cy - 4, cx + 1, cy + 5, 0xFFFFFFFF);
+            g.text(mc.font, "Click: go here   Right click: clear   Scroll: zoom", l, t + s + 4, 0xFFAAAAAA, true);
+        } else {
+            var rg = Config.get().ravengard;
+            g.text(mc.font, (rg.mapCursorToggle ? "Press " : "Hold ") + dev.meowgard.core.Keys.name(rg.mapCursorKey) + " for the cursor", l, t + s + 4, 0xFFAAAAAA, true);
+        }
     }
 
     /** Hypixel's own player arrow (ui/minimap/player_marker.png from the server pack: only its arrow pixels, read when
@@ -322,20 +343,26 @@ public final class DungeonMap {
      *  with its map position for their shader: x = R*2 + (G>>7), z = (G&127)*4 + (B>>6) (checked with your own
      *  marker \ue102 against /mg pos). Read only. Flat list x, z, red(0/1). */
     private static int[] portals = new int[0];
+    /** Teammates from the Tab header: flat x, z, facing (0..63), kind (0 = teammate_marker, 1 = teammate_marker2). */
+    private static int[] teammates = new int[0];
+    private static final int[][] mate = new int[2][]; private static final int[] mateW = new int[2], mateH = new int[2];
     private static final Identifier[] PORTAL = {Identifier.fromNamespaceAndPath("meowgard", "rg_portal_blue"), Identifier.fromNamespaceAndPath("meowgard", "rg_portal_red")};
     private static final int[] portalW = new int[2], portalH = new int[2];
 
     private static void readPortals(Minecraft mc) {
         Component h = ((TabListAccess) mc.gui.hud.getTabList()).meowgard$header();
-        if (h == null) { portals = new int[0]; return; }
-        List<Integer> out = new ArrayList<>();
+        if (h == null) { portals = new int[0]; teammates = new int[0]; return; }
+        List<Integer> out = new ArrayList<>(), mates = new ArrayList<>();
         h.visit((style, text) -> {
             var tc = style.getColor();
             if (tc == null) return java.util.Optional.empty();
             for (int i = 0; i < text.length(); i++) {
                 char ch = text.charAt(i);
-                if (ch != '\ue104' && ch != '\ue105') continue;
                 int c = tc.getValue(), r = c >> 16 & 255, gr = c >> 8 & 255, b = c & 255;
+                // teammates (\ue103 / \ue106, pack teammate_marker(2).png): same position code, low 6 bits of blue =
+                // facing in 64ths of a turn (checked on your own marker \ue102 against your yaw in 6 dumps)
+                if (ch == '\ue103' || ch == '\ue106') { mates.add(r * 2 + (gr >> 7)); mates.add((gr & 127) * 4 + (b >> 6)); mates.add(b & 63); mates.add(ch == '\ue106' ? 1 : 0); continue; }
+                if (ch != '\ue104' && ch != '\ue105') continue;
                 out.add(r * 2 + (gr >> 7)); out.add((gr & 127) * 4 + (b >> 6)); out.add(ch == '\ue105' ? 1 : 0);
             }
             return java.util.Optional.empty();
@@ -343,7 +370,50 @@ public final class DungeonMap {
         int[] a = new int[out.size()];
         for (int i = 0; i < a.length; i++) a[i] = out.get(i);
         portals = a;
+        int[] tm = new int[mates.size()];
+        for (int i = 0; i < tm.length; i++) tm[i] = mates.get(i);
+        teammates = tm;
         readWalls(h);
+    }
+
+    // ------------------------------------------------------------------ where you died
+    private static double deathX = Double.NaN, deathZ;
+    private static final Identifier SKULL = Identifier.fromNamespaceAndPath("meowgard", "rg_death");
+    private static int skullW, skullH;
+
+    /** Your death spot (world x/z) for the maps; NaN clears it (new run). */
+    public static void died(double x, double z) { deathX = x; deathZ = z; }
+
+    private static void loadSkull(Minecraft mc) {
+        skullW = 0;
+        var res = mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("hypixel_ravengard", "textures/ui/minimap/death_marker.png"));
+        if (res.isEmpty()) return;
+        try (InputStream in = res.get().open()) {
+            NativeImage t = NativeImage.read(in);
+            int w = t.getWidth(), hh = t.getHeight();
+            for (int[] c : new int[][]{{0, 0}, {w - 1, 0}, {0, hh - 1}, {w - 1, hh - 1}})
+                if (((t.getPixel(c[0], c[1]) >> 8) & 0xFFFF) == 0xFEFE) t.setPixel(c[0], c[1], 0);   // the pack's yellow corner marks
+            mc.getTextureManager().register(SKULL, new DynamicTexture(() -> "meowgard death marker", t));
+            skullW = w; skullH = hh;
+        } catch (Exception ignored) {}
+    }
+
+    /** Hypixel's death marker (or a small white skull) at p, scale = screen px per map px (at least 1). */
+    private static void skull(GuiGraphicsExtractor g, float[] p, float scale) {
+        if (Double.isNaN(deathX)) return;
+        float sc = Math.max(1, scale);
+        g.pose().pushMatrix();
+        g.pose().translate(p[0], p[1]);
+        g.pose().scale(sc, sc);
+        if (skullW > 0) g.blit(SKULL, -skullW / 2, -skullH / 2, skullW - skullW / 2, skullH - skullH / 2, 0, 1, 0, 1);
+        else {
+            String[] art = {".XXXXX.", "XXXXXXX", "X..X..X", "XXXXXXX", ".XX.XX.", ".X.X.X."};
+            for (int y = 0; y < art.length; y++) for (int x = 0; x < 7; x++) {
+                char c = art[y].charAt(x);
+                g.fill(x - 3, y - 3, x - 2, y - 2, c == 'X' ? 0xFFF2F2F2 : 0xFF202020);
+            }
+        }
+        g.pose().popMatrix();
     }
 
     // ------------------------------------------------------------------ death wall ("storm")
@@ -424,22 +494,46 @@ public final class DungeonMap {
 
     private static void loadArrow(Minecraft mc) {
         arrow = null;
-        var res = mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("hypixel_ravengard", "textures/ui/minimap/player_marker.png"));
-        if (res.isEmpty()) return;
+        int[][] got = marker(mc, "player_marker");
+        if (got != null) { arrow = got[0]; arrowW = got[1][0]; arrowH = got[1][1]; }
+        for (int k = 0; k < 2; k++) {
+            mate[k] = null;
+            int[][] m = marker(mc, k == 0 ? "teammate_marker" : "teammate_marker2");
+            if (m != null) { mate[k] = m[0]; mateW[k] = m[1][0]; mateH[k] = m[1][1]; }
+        }
+    }
+
+    /** A marker picture from the pack without its yellow corner marks: {pixels, {w, h}}, or null. */
+    private static int[][] marker(Minecraft mc, String name) {
+        var res = mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("hypixel_ravengard", "textures/ui/minimap/" + name + ".png"));
+        if (res.isEmpty()) return null;
         try (InputStream in = res.get().open(); NativeImage t = NativeImage.read(in)) {
             int x0 = 1 << 20, y0 = 1 << 20, x1 = -1, y1 = -1;
             for (int y = 0; y < t.getHeight(); y++) for (int x = 0; x < t.getWidth(); x++)   // skip the pack's 4 yellow corner marks
                 if ((t.getPixel(x, y) >>> 24) > 0 && (t.getPixel(x, y) & 0xFFFFFF) != 0xFEFE06) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-            if (x1 < 0) return;
-            arrowW = x1 - x0 + 1; arrowH = y1 - y0 + 1;
-            int[] a = new int[arrowW * arrowH];
-            for (int y = 0; y < arrowH; y++) for (int x = 0; x < arrowW; x++) { int c = t.getPixel(x0 + x, y0 + y); a[y * arrowW + x] = (c & 0xFFFFFF) == 0xFEFE06 ? 0 : c; }
-            arrow = a;
-        } catch (Exception ignored) {}
+            if (x1 < 0) return null;
+            int aw = x1 - x0 + 1, ah = y1 - y0 + 1;
+            int[] a = new int[aw * ah];
+            for (int y = 0; y < ah; y++) for (int x = 0; x < aw; x++) { int c = t.getPixel(x0 + x, y0 + y); a[y * aw + x] = (c & 0xFFFFFF) == 0xFEFE06 ? 0 : c; }
+            return new int[][]{a, {aw, ah}};
+        } catch (Exception ignored) { return null; }
     }
 
     private static void you(GuiGraphicsExtractor g, float[] p, float yaw, float scale) {
         if (arrow == null) { mark(g, p, 0xFFFF3030, scale > 1 ? 2 : 1); return; }
+        pixels(g, p, yaw, scale, arrow, arrowW, arrowH);
+    }
+
+    private static void mates(GuiGraphicsExtractor g, java.util.function.BiFunction<Double, Double, float[]> at, float scale) {
+        for (int k = 0; k + 3 < teammates.length; k += 4) {
+            float[] p = at.apply(teammates[k] + 0.5, teammates[k + 1] + 0.5);
+            int kind = teammates[k + 3];
+            if (mate[kind] == null) { mark(g, p, 0xFF40C0FF, scale > 1 ? 2 : 1); continue; }
+            pixels(g, p, teammates[k + 2] * 5.625f, scale, mate[kind], mateW[kind], mateH[kind]);
+        }
+    }
+
+    private static void pixels(GuiGraphicsExtractor g, float[] p, float yaw, float scale, int[] arrow, int arrowW, int arrowH) {
         g.pose().pushMatrix();
         g.pose().translate(p[0], p[1]);
         g.pose().rotate((float) Math.toRadians(yaw + 180));
@@ -484,7 +578,9 @@ public final class DungeonMap {
         drawWalls(g, ox, oy, ox + w, oy + h, (x, z) -> new float[]{(float) (ox + x - px + w / 2.0), (float) (oy + z - pz + h / 2.0)});
         for (int k = 0; k + 2 < portals.length; k += 3)
             portal(g, new float[]{(float) (ox + portals[k] + 0.5 - px + w / 2.0), (float) (oy + portals[k + 1] + 0.5 - pz + h / 2.0)}, portals[k + 2], 1f);
+        if (!Double.isNaN(deathX)) skull(g, new float[]{(float) (ox + deathX + OFF - px + w / 2.0), (float) (oy + deathZ + OFF - pz + h / 2.0)}, 1f);
         if (destX >= 0) mark(g, new float[]{(float) (ox + destX - px + w / 2.0), (float) (oy + destZ - pz + h / 2.0)}, 0xFFFFD700, 1);
+        mates(g, (x, z) -> new float[]{(float) (ox + x - px + w / 2.0), (float) (oy + z - pz + h / 2.0)}, 1f);
         you(g, new float[]{ox + w / 2f, oy + h / 2f}, mc.player.getYRot(), 1f);
         g.disableScissor();
         if (framed) g.blit(FRAME, 0, 0, fw, fh, 0, 1, 0, 1);
@@ -494,9 +590,12 @@ public final class DungeonMap {
     /** World trail: a few dust particles (client-side only, nothing sent) along the next 32 blocks of the path, every
      *  2 blocks, drifting toward the destination. The path is smoothed so it doesn't zigzag. */
     private static void trail(Minecraft mc) {
-        if (path.length < 2 || mc.level == null || !Config.get().ravengard.mapWorldLine || !on()) return;
-        var dust = new net.minecraft.core.particles.DustParticleOptions(Config.get().ravengard.mapPathColor, 1.2f);
-        double y = mc.player.getY() + 0.25, gap = 2, phase = (ticks / 4 % 4) * 0.5, walked = 0, next = phase;
+        var rg = Config.get().ravengard;
+        if (path.length < 2 || mc.level == null || !rg.mapWorldLine || rg.mapTrail >= 2 || !on()) return;
+        // soft dust that fades from your path colour to a lighter shade; "fewer" = every 4 blocks instead of 1.5
+        int c = rg.mapPathColor & 0xFFFFFF, light = mixWhite(c, 0.55f);
+        var dust = new net.minecraft.core.particles.DustColorTransitionOptions(c, light, rg.mapTrail == 1 ? 1.1f : 0.8f);
+        double y = mc.player.getY() + 0.3, gap = rg.mapTrail == 1 ? 4 : 1.5, phase = (ticks / 4 % 3) * gap / 3, walked = 0, next = phase;
         double[] prev = smooth(0);
         for (int k = 1; k < path.length && walked < 32; k++) {
             double[] cur = smooth(k);
@@ -509,6 +608,35 @@ public final class DungeonMap {
             walked += d;
             prev = cur;
         }
+    }
+
+    private static int mixWhite(int c, float f) {
+        int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+        return (int) (r + (255 - r) * f) << 16 | (int) (g + (255 - g) * f) << 8 | (int) (b + (255 - b) * f);
+    }
+
+    /** Trail style "Line": a thin line along the next 32 blocks of the path, 0.2 above your feet' height. */
+    private static void line(net.minecraft.client.renderer.state.level.CameraRenderState camera, org.joml.Matrix4fc view) {
+        Minecraft mc = Minecraft.getInstance();
+        var rg = Config.get().ravengard;
+        if (path.length < 2 || mc.player == null || !rg.mapWorldLine || rg.mapTrail != 2 || !on()) return;
+        Vec3 cam = camera.pos;
+        var buffers = WorldRender.buffers();
+        Matrix4f pose = new Matrix4f(view);
+        VertexConsumer quads = buffers.getBuffer(RenderTypes.text(dev.meowgard.cosmetics.Cosmetics.white()));
+        int c = rg.mapPathColor;
+        float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
+        float y = (float) (mc.player.getY() + 0.2 - cam.y);
+        double[] prev = smooth(0);
+        double walked = 0;
+        for (int k = 1; k < path.length && walked < 32; k++) {
+            double[] cur = smooth(k);
+            walked += Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+            SeeThroughBoxRenderer.beam(quads, pose, (float) (prev[0] - cam.x), y, (float) (prev[1] - cam.z),
+                (float) (cur[0] - cam.x), y, (float) (cur[1] - cam.z), r, g, b, 0.9f, 0.6f);
+            prev = cur;
+        }
+        buffers.endBatch();
     }
 
     /** Path point k in world x/z, averaged with its neighbours (3 points: 5 cut corners through walls). */

@@ -33,6 +33,8 @@
     "TabListAccess",
     "TooltipScrollMixin",
     "TrueTypeColorMixin",
+    "MinecraftGlowMixin",
+    "DisplayGlowMixin",
     "WidgetThemeMixin"
   ],
   "injectors": {

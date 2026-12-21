@@ -36,8 +36,10 @@ import java.util.UUID;
  * Only shown while you're on Hypixel.
  */
 public final class DiscordStatus {
-    public static final String[] LINES = {"NOTHING", "CUSTOM", "ITEM"};
-    public static final String[] LINE_NAMES = {"Nothing", "Custom text", "Held item"};
+    /** Meowtils' Discord app (it shows "Meowtils"): used when no own app id is set, like Meowtils does. */
+    private static final String DEFAULT_APP = "1093298182735282176";
+    public static final String[] LINES = {"NOTHING", "CUSTOM", "ITEM", "PLACE"};
+    public static final String[] LINE_NAMES = {"Nothing", "Custom text", "Held item", "Where you are"};
 
     // What the game thread wants shown (null = nothing); the pipe thread sends it
     private static volatile String wantedJson = null;
@@ -87,7 +89,8 @@ public final class DiscordStatus {
         }
         if (d.picture != null && !d.picture.isBlank()) {
             JsonObject assets = new JsonObject();
-            assets.addProperty("large_image", d.picture.trim());
+            // "Pictures by place": pictures named crypt / ruins / town in the app's Rich Presence art
+            assets.addProperty("large_image", d.placePictures ? (place() == null ? "town" : place()) : d.picture.trim());
             assets.addProperty("large_text", "Ravengard");
             activity.add("assets", assets);
         }
@@ -103,9 +106,16 @@ public final class DiscordStatus {
         return server != null && server.ip != null && server.ip.toLowerCase(Locale.ROOT).contains("hypixel");
     }
 
+    /** "crypt" / "ruins" in a dungeon, null in town. */
+    private static String place() {
+        return dev.meowgard.ravengard.RunTracker.inRun() ? dev.meowgard.ravengard.DungeonMap.loaded() : null;
+    }
+
     private static String line(Minecraft mc, String kind, String custom) {
         return switch (kind == null ? "NOTHING" : kind) {
             case "CUSTOM" -> custom;
+            case "PLACE" -> place() == null ? "In town" : "In the " + Character.toUpperCase(place().charAt(0)) + place().substring(1)
+                + (dev.meowgard.ravengard.RunTracker.mode == null ? "" : " (" + dev.meowgard.ravengard.RunTracker.mode + ")");
             case "ITEM" -> {
                 var stack = mc.player.getMainHandItem();
                 yield stack.isEmpty() ? null : "Holding " + Chat.strip(stack.getHoverName().getString());
@@ -139,9 +149,8 @@ public final class DiscordStatus {
                     if (now < nextTry) continue;
                     nextTry = now + 15_000;
                     String appId = Config.get().discord.appId;
-                    if (appId == null || appId.isBlank()) { lastError = "no Discord app id set"; continue; }
                     pipe = Pipe.open();
-                    handshake(pipe, appId.trim());
+                    handshake(pipe, appId == null || appId.isBlank() ? DEFAULT_APP : appId.trim());
                     connected = true;
                     lastError = "";
                     sent = null;

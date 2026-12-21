@@ -23,6 +23,7 @@ public class ContainerScreenMixin {
 
     @Inject(method = "extractSlot", at = @At("TAIL"))
     private void meowgard$star(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+        dev.meowgard.ravengard.ItemValues.slot(graphics, slot.getItem(), slot.x, slot.y);
         ItemProtection.star(graphics, slot.getItem(), slot.x, slot.y);
     }
 

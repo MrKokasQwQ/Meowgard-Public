@@ -29,7 +29,7 @@ public class MeowgardGameTest implements FabricClientGameTest {
         var r = Config.get();
         boolean ok = r.cosmetics.ears && r.cosmetics.earColor == 3 && r.cosmetics.petStyle == 8 && r.chat.words.isEmpty() && r.chat.binds.size() == 1
             && r.visual.vmOffsetX == 0.5f && "CTRL+MOUSE_4".equals(r.spotify.next) && r.hud.get("spotify").x == 7
-            && "NOTHING".equals(r.discord.line2) && r.misc.theme == 0 && r.misc.keySettings == -1
+            && "PLACE".equals(r.discord.line2) && r.misc.theme == 0 && r.misc.keySettings == -1
             && java.nio.file.Files.exists(Config.DIR.resolve("capes/mine.png"));
         if (!ok) throw new AssertionError("Meowtils import wrong: " + java.nio.file.Files.readString(Config.DIR.resolve("config.json")));
         System.out.println("MEOWGARD IMPORT OK");

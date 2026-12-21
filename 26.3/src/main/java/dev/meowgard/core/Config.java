@@ -227,17 +227,22 @@ public final class Config {
         public String next = "CTRL+LEFT_CLICK";
     }
 
+    public static final class Craft { public String name = ""; public java.util.List<Mat> mats = new java.util.ArrayList<>(); }
+    public static final class Mat { public String name = ""; public int need = 1; }
+
     public static final class Discord {
         public boolean enabled = true;
         /** NOTHING, CUSTOM, ITEM */
         public String line1 = "CUSTOM";
         public String line1Text = "Meowing :3c";
-        public String line2 = "NOTHING";
+        public String line2 = "PLACE";
         public String line2Text = "";
         public boolean showTime = true;
         /** Your Discord application's id (its name is what Discord shows), and the picture's key from its Rich Presence art. */
         public String appId = "";
         public String picture = "logo";
+        /** Picture by place: crypt / ruins / town (uploaded under those names). */
+        public boolean placePictures = false;
     }
 
     public static final class Visual {
@@ -261,14 +266,26 @@ public final class Config {
         /** Ability HUD: R/F ability icons, blue while active, grey while cooling down. */
         public boolean abilityHud = true;
         /** Loot Highlight: outlines loot and chests you can pick up/open; through walls only if turned on. */
-        public boolean lootHighlight = true, lootThroughWalls = false, mobHighlight = false;
+        public boolean lootHighlight = true, lootThroughWalls = false, mobHighlight = false, bossPortal = true;
         public int lootColor = 0xFFD700, mimicColor = 0xFF3030, mobColor = 0x55FFFF;
+        /** Highlight look per kind: 0 box outline, 1 box + fill, 2 glow (outline of the model), 3 glow + filled box. */
+        public int lootStyle = 0, mobStyle = 0, mimicStyle = 0;
         /** Attack Helper: crosshair grey while the attack bar loads, attackReadyColor when it's full. */
         public boolean attackHelper = false;
         public int attackReadyColor = 0x55FF55, attackLoadingColor = 0x808080;
         /** Dungeon Map: hold Tab in a dungeon, click a spot, get the fastest path (map + small HUD map + world line). */
         public boolean map = true, mapWorldLine = true, miniMap = false;
         public int mapPathColor = 0x00E5FF;
+        /** Trail look: 0 dust, 1 fewer dust, 2 line, 3 off (mapWorldLine false). Cursor key: hold or toggle it while
+         *  the Tab map is open to move a cursor; without it the camera moves as usual. */
+        public int mapTrail = 0, mapCursorKey = 351;   // middle mouse button (alt + Tab would switch windows)
+        public boolean mapCursorToggle = false;
+        /** Item value on slots (crown + number at the top), and an outline on items worth valuableMin+ crowns. */
+        public boolean itemValue = true, valuable = true;
+        public int valuableMin = 20, valuableColor = 0xFFD54A;
+        /** Tracked crafts (Crafts): hover a blueprint in the Crafting menu and press craftKey (default C). */
+        public java.util.List<Craft> crafts = new java.util.ArrayList<>();
+        public int craftKey = 67, craftColor = 0x5EE85E;
         /** Parry Helper: learns each mob's attack sounds and timing, shows PARRY / HEAVY with a countdown. */
         public boolean parryHelper = true;
         public int parryEarlyMs = 100;
@@ -281,6 +298,7 @@ public final class Config {
         public boolean protection = true, protectStar = true;
         public int keyProtect = -1;
         public java.util.Set<String> protectedItems = new java.util.LinkedHashSet<>();
+        public java.util.Set<String> craftUnprotected = new java.util.LinkedHashSet<>();
         public boolean modMessages = true;
         /** Menu theme: 0 Galaxy, 1 Gray, 3 Cat, 4 Custom. */
         public int theme = 0;

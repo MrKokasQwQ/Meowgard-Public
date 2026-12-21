@@ -18,6 +18,6 @@ public class ItemTooltipMixin {
             if (c.getString().equals(id)) continue;
             out.add(c);
         }
-        return out;
+        return dev.meowgard.ravengard.Crafts.checks(out);
     }
 }
