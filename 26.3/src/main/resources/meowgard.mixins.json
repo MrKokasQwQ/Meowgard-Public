@@ -33,6 +33,7 @@
     "SoundPacketMixin",
     "TabListAccess",
     "TooltipScrollMixin",
+    "TrueTypeColorMixin",
     "WidgetThemeMixin"
   ],
   "injectors": {

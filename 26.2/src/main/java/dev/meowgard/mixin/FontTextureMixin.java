@@ -18,7 +18,9 @@ public abstract class FontTextureMixin extends AbstractTexture {
     @Shadow @Final private boolean colored;
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void meowgard$smooth(CallbackInfo ci) {
-        if (!colored) this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+    private void meowgard$smooth(java.util.function.Supplier<String> label, net.minecraft.client.gui.font.GlyphRenderTypes types, boolean col, CallbackInfo ci) {
+        // our TTF fonts are colour pages now (TrueTypeColorMixin): smooth those too, never the emoji or the game's font
+        String n = label.get();
+        if (!colored || n.startsWith("meowgard:") && !n.startsWith("meowgard:emoji")) this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
     }
 }
