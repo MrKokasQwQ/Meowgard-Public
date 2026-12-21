@@ -1,0 +1,24 @@
+package dev.meowgard.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import dev.meowgard.gui.Theme;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Buttons on Meowgard' own screens get the Meowgard look instead of the grey stone one. Other screens are untouched. */
+@Mixin(AbstractButton.class)
+public abstract class WidgetThemeMixin {
+    @WrapOperation(method = "extractDefaultSprite", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"))
+    private void meowgard$theme(GuiGraphicsExtractor g, RenderPipeline p, Identifier id, int x, int y, int w, int h, int color, Operation<Void> original) {
+        AbstractWidget self = (AbstractWidget) (Object) this;
+        if (Theme.ownScreen()) Theme.widget(g, x, y, w, h, self.isHoveredOrFocused(), self.active);
+        else original.call(g, p, id, x, y, w, h, color);
+    }
+}

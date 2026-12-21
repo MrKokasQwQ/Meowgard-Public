@@ -7,23 +7,25 @@ A Fabric client mod for Hypixel's **Ravengard**, for Minecraft **26.2** and **26
 2. Download the jar for your version from **Releases** (`Meowgard-mc26.2-...jar` or `Meowgard-mc26.3-...jar`).
 3. Put it in your `mods` folder. Needs Java 25.
 
-Open the menu with `/meowguard` or `/mg` (you can bind a key in Misc). Move HUD things with `/mg gui`.
+Open the menu with `/meowgard` or `/mg` (you can bind a key in Misc). Move HUD things with `/mg gui`.
 
 ## Ravengard features
 - **Vanilla Bars**: health as 10 hearts and stamina as the hunger bar (your texture pack's pictures).
 - **Run Profit**: Crowns you brought into a run vs. what you leave with. `/mg profit reset`.
 - **Highlights**: outlines loot, chests, sleeping mimics and (optional) mobs in dungeons.
+- **Ability Timers**: your R and F abilities with how long they're active (blue) and their cooldown (grey).
 - **Attack Helper**: your crosshair changes colour when your hit is fully charged.
 - **Parry Helper** (testing): learns each mob's attack sounds and timing while you play, then shows PARRY (or HEAVY)
   with a bar that runs out when to press. `/mg parry` lists what it learned, `/mg parry reset` forgets it.
 - **Dungeon Map** (testing): hold Tab in a dungeon, the mouse moves a cursor, scroll zooms, click a spot to get the
-  fastest path on the map, a small HUD map and the ground. Right click clears it.
+  fastest path on the map, a small HUD map and a particle trail on the ground. Right click clears it. Optional
+  minimap (Hypixel's frame) that replaces Hypixel's own.
 
 Plus: Spotify HUD, Discord status, command keybinds, chat tweaks, chat rules, emojis, viewmodel, visual words,
 hide armor, cat ears/tail, capes, auras and pets (cosmetics are only on your own screen).
 
 ## Helping test the Parry Helper
-Play a few dungeons with it on, then send these three files from your `.minecraft/config/meowguard/` folder:
+Play a few dungeons with it on, then send these three files from your `.minecraft/config/meowgard/` folder:
 - `parry.json` (what it learned)
 - `parry-log.txt` (every attack sound, hit and warning, with times)
 - `parry-rec.txt` (how the mob that hit you moved in the 2.5 seconds before the hit; up to 30 MB)

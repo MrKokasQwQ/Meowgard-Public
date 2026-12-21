@@ -33,7 +33,7 @@ tasks.processResources {
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "meowguard-test"
+        modId = "meowgard-test"
         enableGameTests = false
         enableClientGameTests = true
         eula = true

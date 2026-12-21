@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "id": "meowguard",
+  "id": "meowgard",
   "version": "${version}",
   "name": "Meowgard",
   "description": "Quality of life mod for Hypixel's Ravengard.",
   "license": "GPL-3.0-or-later",
-  "icon": "assets/meowguard/icon.png",
+  "icon": "assets/meowgard/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.meowguard.core.Meow"
+      "dev.meowgard.core.Meow"
     ]
   },
   "mixins": [
-    "meowguard.mixins.json"
+    "meowgard.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.19.3",

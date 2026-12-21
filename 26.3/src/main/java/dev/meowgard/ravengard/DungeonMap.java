@@ -1,0 +1,401 @@
+package dev.meowgard.ravengard;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.meowgard.core.Chat;
+import dev.meowgard.core.Config;
+import dev.meowgard.core.SeeThroughBoxRenderer;
+import dev.meowgard.core.WorldRender;
+import dev.meowgard.mixin.TabListAccess;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+
+/**
+ * Clickable dungeon map. Ravengard's map picture (server pack tiles, 1 pixel = 1 block, map pixel = world + 256,
+ * lined up from Kokito's /mg pos screenshots) is drawn by us while Tab is held in a dungeon; the mouse moves a cursor
+ * instead of the camera, scroll zooms, left click picks a destination, right click clears it. The fastest path
+ * (A* on the picture: light = floor, dark = wall but still allowed at a high cost because the picture has wrong walls)
+ * shows on the big map, on our small map HUD and optionally as a line in the world. Reads only; sends nothing.
+ */
+public final class DungeonMap {
+    private static final Identifier TEX = Identifier.fromNamespaceAndPath("meowgard", "rg_map");
+    private static final int N = 512, OFF = 256;
+    private static String loaded;           // "crypt" / "ruins"
+    private static float[] cost;            // per pixel, <0 = blocked
+    private static int destX = -1, destZ = -1, lastFrom = -1, lastDest = -1;
+    private static int[] path = new int[0]; // map pixel indices, player -> destination
+    private static double curX = Double.NaN, curY, zoom = 1, viewX = N / 2.0, viewZ = N / 2.0;
+    private static int ticks;
+
+    public static void init() {
+        HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, old -> (g, delta) -> {
+            if (open()) drawBig(g); else old.extractRenderState(g, delta);
+        });
+        dev.meowgard.core.Hud.add("rg_minimap", "Map Path", 4, 40, () -> on() && loaded != null && (destX >= 0 || Config.get().ravengard.miniMap), DungeonMap::drawSmall);
+    }
+
+    static boolean on() { return Config.get().ravengard.map && RunTracker.inRun(); }
+
+    /** Tab held in a dungeon with the map loaded, no menu open. */
+    public static boolean open() {
+        Minecraft mc = Minecraft.getInstance();
+        boolean o = on() && loaded != null && mc.gui.screen() == null && mc.options.keyPlayerList.isDown();
+        if (!o) curX = Double.NaN;
+        return o;
+    }
+
+    // ------------------------------------------------------------------ tick: which map, path
+
+    public static void tick(Minecraft mc) {
+        if (mc.player == null) return;
+        if (++ticks % 4 == 0) trail(mc);
+        if (ticks % 10 != 0) return;
+        if (!on()) { if (loaded != null) { loaded = null; destX = -1; path = new int[0]; } return; }
+        if (ticks % 40 == 0 || loaded == null) {
+            String which = which(mc);
+            if (which != null && !which.equals(loaded)) load(mc, which);
+        }
+        if (loaded == null || destX < 0) return;
+        int px = cell(mc.player.getX()), pz = cell(mc.player.getZ());
+        if (Math.abs(px - destX) <= 2 && Math.abs(pz - destZ) <= 2) {
+            destX = -1; path = new int[0];
+            Chat.info("You're there.");
+            return;
+        }
+        int from = pz * N + px, dest = destZ * N + destX;
+        if (from != lastFrom || dest != lastDest) { path = find(from, dest, true); if (path.length == 0) path = find(from, dest, false); lastFrom = from; lastDest = dest; }
+    }
+
+    /** Our minimap is on: Hypixel's is hidden (it's sidebar lines made of map glyphs, placed by their shader:
+     *  background \ue100, frame \ue101, you \ue102, death wall \ue10e/\ue10f, tiles \ue110-\ue115 / \uf25d-\uf262). */
+    public static boolean hidesHypixelMinimap() { return Config.get().ravengard.miniMap && Config.get().ravengard.map && RunTracker.inRun(); }
+
+    public static boolean minimapLine(String s) {
+        return s.chars().anyMatch(c -> c >= 0xE100 && c <= 0xE12B || c >= 0xF255 && c <= 0xF262);
+    }
+
+    /** For /mg pos: which map is loaded (null = none). */
+    public static String loaded() { return loaded; }
+
+    private static int cell(double v) { return Math.max(0, Math.min(N - 1, (int) Math.floor(v) + OFF)); }
+
+    /** Gametest only. */
+    public static String testForce;
+
+    private static String which(Minecraft mc) {
+        if (testForce != null) return testForce;
+        Component h = ((TabListAccess) mc.gui.hud.getTabList()).meowgard$header();
+        if (h == null) return null;
+        String s = h.getString();
+        if (s.indexOf('\ue110') >= 0) return "crypt";
+        if (s.indexOf('\uf25d') >= 0) return "ruins";
+        return null;
+    }
+
+    private static void load(Minecraft mc, String which) {
+        NativeImage img = new NativeImage(N, N, true);
+        try {
+            for (int a = 0; a < 2; a++) for (int b = 0; b < 3; b++) {
+                var res = mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("hypixel_ravengard",
+                    "textures/ui/minimap/" + which + "/" + a + "_" + b + ".png"));
+                if (res.isEmpty()) { img.close(); return; }
+                try (InputStream in = res.get().open(); NativeImage t = NativeImage.read(in)) {
+                    for (int y = 0; y < t.getHeight(); y++) for (int x = 0; x < t.getWidth(); x++) {
+                        int mx = a * 256 + x, my = b * 256 - 128 + y;
+                        if (mx >= 0 && mx < N && my >= 0 && my < N) img.setPixel(mx, my, t.getPixel(x, Math.max(1, Math.min(t.getHeight() - 2, y))));   // tiles' top/bottom rows are see-through: repeat the next row (no seam lines)
+                    }
+                }
+            }
+        } catch (Exception e) { img.close(); return; }
+        loadArrow(mc);
+        loadFrame(mc);
+        cost = new float[N * N];
+        for (int i = 0; i < N * N; i++) {
+            int c = img.getPixel(i % N, i / N);
+            int al = c >>> 24, r = c >> 16 & 255, g = c >> 8 & 255, bl = c & 255;
+            if (al < 128) cost[i] = -1;
+            else if ((r + g + bl) / 3 >= 95 || r > 150 && bl < 100) cost[i] = 1;   // floor, doors
+            else cost[i] = 25;                                                     // wall on the picture
+        }
+        mc.getTextureManager().register(TEX, new DynamicTexture(() -> "meowgard map", img));
+        loaded = which;
+        destX = -1; path = new int[0];
+    }
+
+    // ------------------------------------------------------------------ A*
+
+    /**
+     * The map picture shows walls that aren't there and misses some that are, so near you (24 blocks, loaded chunks)
+     * the real world decides: a spot is blocked if no height within 2 blocks of yours has room to stand (2 free blocks).
+     */
+    private static byte[] world;   // 0 = not checked, 1 = free, 2 = blocked
+    private static int worldY;
+
+    private static boolean blockedInWorld(int n, int from, int dest) {
+        if (n == from || n == dest) return false;
+        Minecraft mc = Minecraft.getInstance();
+        int x = n % N - OFF, z = n / N - OFF;
+        if (Math.abs(x - mc.player.getBlockX()) > 24 || Math.abs(z - mc.player.getBlockZ()) > 24) return false;
+        if (world[n] != 0) return world[n] == 2;
+        var level = mc.level;
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        if (!level.hasChunkAt(pos.set(x, worldY, z))) { world[n] = 1; return false; }
+        boolean free = false;
+        for (int y = worldY - 2; y <= worldY + 2 && !free; y++)
+            free = level.getBlockState(pos.set(x, y, z)).getCollisionShape(level, pos).isEmpty()
+                && level.getBlockState(pos.set(x, y + 1, z)).getCollisionShape(level, pos).isEmpty();
+        world[n] = (byte) (free ? 1 : 2);
+        return !free;
+    }
+
+    private static int[] find(int from, int dest, boolean useWorld) {
+        if (useWorld) { world = new byte[N * N]; worldY = Minecraft.getInstance().player.getBlockY(); }
+        float[] g = new float[N * N];
+        Arrays.fill(g, Float.MAX_VALUE);
+        int[] prev = new int[N * N];
+        PriorityQueue<long[]> open = new PriorityQueue<>((p, q) -> Long.compare(p[0], q[0]));
+        g[from] = 0;
+        int dx0 = dest % N, dz0 = dest / N;
+        open.add(new long[]{0, from});
+        int[] ox = {1, -1, 0, 0, 1, 1, -1, -1}, oz = {0, 0, 1, -1, 1, -1, 1, -1};
+        int steps = 0;
+        while (!open.isEmpty() && steps++ < 400_000) {
+            int cur = (int) open.poll()[1];
+            if (cur == dest) break;
+            int cx = cur % N, cz = cur / N;
+            for (int k = 0; k < 8; k++) {
+                int nx = cx + ox[k], nz = cz + oz[k];
+                if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+                int n = nz * N + nx;
+                if (cost[n] < 0 || useWorld && blockedInWorld(n, from, dest)) continue;
+                float ng = g[cur] + cost[n] * (k < 4 ? 1f : 1.414f);
+                if (ng >= g[n]) continue;
+                g[n] = ng; prev[n] = cur;
+                double h = Math.hypot(nx - dx0, nz - dz0);
+                open.add(new long[]{(long) ((ng + h) * 1000), n});
+            }
+        }
+        if (g[dest] == Float.MAX_VALUE) return new int[0];
+        List<Integer> out = new ArrayList<>();
+        for (int c = dest; c != from; c = prev[c]) out.add(c);
+        out.add(from);
+        int[] r = new int[out.size()];
+        for (int i = 0; i < r.length; i++) r[i] = out.get(r.length - 1 - i);
+        return r;
+    }
+
+    // ------------------------------------------------------------------ mouse (called by MouseHandlerMixin while open())
+
+    private static void ensureCursor() {
+        if (!Double.isNaN(curX)) return;
+        curX = Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2.0; curY = top() + size() / 2.0;
+        zoom = 1; viewX = viewZ = N / 2.0;
+    }
+
+    public static void mouseMove(double dx, double dy) {
+        Minecraft mc = Minecraft.getInstance();
+        ensureCursor();
+        double s = mc.getWindow().getGuiScale();
+        curX += dx / s; curY += dy / s;
+        curX = Math.max(0, Math.min(mc.getWindow().getGuiScaledWidth(), curX));
+        curY = Math.max(0, Math.min(mc.getWindow().getGuiScaledHeight(), curY));
+    }
+
+    public static void scroll(double amount) {
+        ensureCursor();
+        double[] before = toMap(curX, curY);
+        zoom = Math.max(1, Math.min(8, zoom * (amount > 0 ? 1.25 : 0.8)));
+        double[] after = toMap(curX, curY);
+        viewX += before[0] - after[0]; viewZ += before[1] - after[1];
+        clampView();
+    }
+
+    public static void click(int button) {
+        ensureCursor();
+        if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) { destX = -1; path = new int[0]; return; }
+        if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return;
+        double[] m = toMap(curX, curY);
+        int x = (int) m[0], z = (int) m[1];
+        if (x < 0 || z < 0 || x >= N || z >= N || cost[z * N + x] < 0) return;
+        destX = x; destZ = z; lastDest = -1; ticks = 9;   // path on the next tick
+    }
+
+    // ------------------------------------------------------------------ drawing
+
+    private static int size() {
+        Minecraft mc = Minecraft.getInstance();
+        return Math.min(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()) - 30;
+    }
+    private static int left() { return (Minecraft.getInstance().getWindow().getGuiScaledWidth() - size()) / 2; }
+    private static int top() { return 15; }
+
+    private static void clampView() {
+        double half = N / zoom / 2;
+        viewX = Math.max(half, Math.min(N - half, viewX));
+        viewZ = Math.max(half, Math.min(N - half, viewZ));
+    }
+
+    private static double[] toMap(double sx, double sy) {
+        double per = N / zoom / size();
+        return new double[]{viewX + (sx - left() - size() / 2.0) * per, viewZ + (sy - top() - size() / 2.0) * per};
+    }
+    private static float[] toScreen(double mx, double mz) {
+        double per = size() * zoom / N;
+        return new float[]{(float) (left() + size() / 2.0 + (mx - viewX) * per), (float) (top() + size() / 2.0 + (mz - viewZ) * per)};
+    }
+
+    private static void drawBig(GuiGraphicsExtractor g) {
+        Minecraft mc = Minecraft.getInstance();
+        ensureCursor();
+        int s = size(), l = left(), t = top();
+        double half = N / zoom / 2;
+        g.fill(l - 2, t - 2, l + s + 2, t + s + 2, 0xFF1A1A24);
+        g.blit(TEX, l, t, l + s, t + s, (float) ((viewX - half) / N), (float) ((viewX + half) / N),
+            (float) ((viewZ - half) / N), (float) ((viewZ + half) / N));
+        g.enableScissor(l, t, l + s, t + s);
+        int col = 0xFF000000 | Config.get().ravengard.mapPathColor;
+        int dot = Math.max(1, (int) Math.round(s * zoom / N));
+        for (int i : path) {
+            float[] p = toScreen(i % N + 0.5, i / N + 0.5);
+            g.fill((int) p[0] - dot / 2, (int) p[1] - dot / 2, (int) p[0] - dot / 2 + dot, (int) p[1] - dot / 2 + dot, col);
+        }
+        if (destX >= 0) mark(g, toScreen(destX + 0.5, destZ + 0.5), 0xFFFFD700, 3);
+        if (mc.player != null) you(g, toScreen(mc.player.getX() + OFF, mc.player.getZ() + OFF), mc.player.getYRot(), (float) Math.max(0.5, Math.min(2, s * zoom / N)));
+        g.disableScissor();
+        // cursor
+        int cx = (int) curX, cy = (int) curY;
+        g.fill(cx - 4, cy, cx + 5, cy + 1, 0xFFFFFFFF);
+        g.fill(cx, cy - 4, cx + 1, cy + 5, 0xFFFFFFFF);
+        g.text(mc.font, "Click: go here   Right click: clear   Scroll: zoom", l, t + s + 4, 0xFFAAAAAA, true);
+    }
+
+    /** Hypixel's own player arrow (ui/minimap/player_marker.png from the server pack: only its arrow pixels, read when
+     *  the map loads), pointing where you look. */
+    private static int[] arrow; private static int arrowW, arrowH;
+
+    /** Hypixel's minimap frame (ui/minimap/frame.png, 155x157, 4 yellow corner marks) and its see-through middle. */
+    private static final Identifier FRAME = Identifier.fromNamespaceAndPath("meowgard", "rg_frame");
+    private static int frameW, frameH, inX, inY, inW, inH;
+
+    private static void loadFrame(Minecraft mc) {
+        frameW = 0;
+        var res = mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("hypixel_ravengard", "textures/ui/minimap/frame.png"));
+        if (res.isEmpty()) return;
+        try (InputStream in = res.get().open()) {
+            NativeImage t = NativeImage.read(in);
+            int w = t.getWidth(), h = t.getHeight();
+            for (int[] c : new int[][]{{0, 0}, {w - 1, 0}, {0, h - 1}, {w - 1, h - 1}}) t.setPixel(c[0], c[1], 0);
+            int cx = w / 2, cy = h / 2, l = cx, r = cx, top = cy, bot = cy;
+            while (l > 0 && (t.getPixel(l - 1, cy) >>> 24) == 0) l--;
+            while (r < w - 1 && (t.getPixel(r + 1, cy) >>> 24) == 0) r++;
+            while (top > 0 && (t.getPixel(cx + 20, top - 1) >>> 24) == 0) top--;
+            while (bot < h - 1 && (t.getPixel(cx + 20, bot + 1) >>> 24) == 0) bot++;
+            if (r - l < 20 || bot - top < 20) { t.close(); return; }
+            inX = l; inY = top; inW = r - l + 1; inH = bot - top + 1;
+            mc.getTextureManager().register(FRAME, new DynamicTexture(() -> "meowgard map frame", t));
+            frameW = w; frameH = h;
+        } catch (Exception ignored) {}
+    }
+
+    private static void loadArrow(Minecraft mc) {
+        arrow = null;
+        var res = mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("hypixel_ravengard", "textures/ui/minimap/player_marker.png"));
+        if (res.isEmpty()) return;
+        try (InputStream in = res.get().open(); NativeImage t = NativeImage.read(in)) {
+            int x0 = 1 << 20, y0 = 1 << 20, x1 = -1, y1 = -1;
+            for (int y = 0; y < t.getHeight(); y++) for (int x = 0; x < t.getWidth(); x++)   // skip the pack's 4 yellow corner marks
+                if ((t.getPixel(x, y) >>> 24) > 0 && (t.getPixel(x, y) & 0xFFFFFF) != 0xFEFE06) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+            if (x1 < 0) return;
+            arrowW = x1 - x0 + 1; arrowH = y1 - y0 + 1;
+            int[] a = new int[arrowW * arrowH];
+            for (int y = 0; y < arrowH; y++) for (int x = 0; x < arrowW; x++) { int c = t.getPixel(x0 + x, y0 + y); a[y * arrowW + x] = (c & 0xFFFFFF) == 0xFEFE06 ? 0 : c; }
+            arrow = a;
+        } catch (Exception ignored) {}
+    }
+
+    private static void you(GuiGraphicsExtractor g, float[] p, float yaw, float scale) {
+        if (arrow == null) { mark(g, p, 0xFFFF3030, scale > 1 ? 2 : 1); return; }
+        g.pose().pushMatrix();
+        g.pose().translate(p[0], p[1]);
+        g.pose().rotate((float) Math.toRadians(yaw + 180));
+        g.pose().scale(scale, scale);
+        g.pose().translate(-arrowW / 2f, -arrowH / 2f);
+        for (int y = 0; y < arrowH; y++) for (int x = 0; x < arrowW; x++) {
+            int c = arrow[y * arrowW + x];
+            if ((c >>> 24) > 0) g.fill(x, y, x + 1, y + 1, c);
+        }
+        g.pose().popMatrix();
+    }
+
+    private static void mark(GuiGraphicsExtractor g, float[] p, int col, int r) {
+        int x = (int) p[0], y = (int) p[1];
+        g.fill(x - r - 1, y - r - 1, x + r + 2, y + r + 2, 0xFF000000);
+        g.fill(x - r, y - r, x + r + 1, y + r + 1, col);
+    }
+
+    /** Small HUD map like Hypixel's: its frame, 1 pixel per block (about 135 blocks across). */
+    private static int[] drawSmall(GuiGraphicsExtractor g, boolean preview) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean framed = frameW > 0;
+        int w = framed ? inW : 96, h = framed ? inH : 96, ox = framed ? inX : 0, oy = framed ? inY : 0;
+        int fw = framed ? frameW : 96, fh = framed ? frameH : 96;
+        if (preview && (loaded == null || mc.player == null)) { g.fill(0, 0, fw, fh, 0x80303040); return new int[]{fw, fh}; }
+        if (mc.player == null || loaded == null) return null;
+        double px = mc.player.getX() + OFF, pz = mc.player.getZ() + OFF;
+        float u0 = (float) ((px - w / 2.0) / N), v0 = (float) ((pz - h / 2.0) / N);
+        g.fill(ox - (framed ? 0 : 1), oy - (framed ? 0 : 1), ox + w + (framed ? 0 : 1), oy + h + (framed ? 0 : 1), 0xFF1A1A24);
+        g.enableScissor(ox, oy, ox + w, oy + h);
+        g.blit(TEX, ox, oy, ox + w, oy + h, u0, u0 + w / (float) N, v0, v0 + h / (float) N);
+        int col = 0xFF000000 | Config.get().ravengard.mapPathColor;
+        for (int i : path) {
+            int x = (int) Math.floor(i % N - px + w / 2.0), y = (int) Math.floor(i / N - pz + h / 2.0);
+            if (x >= 0 && y >= 0 && x < w && y < h) g.fill(ox + x, oy + y, ox + x + 1, oy + y + 1, col);
+        }
+        if (destX >= 0) mark(g, new float[]{(float) (ox + destX - px + w / 2.0), (float) (oy + destZ - pz + h / 2.0)}, 0xFFFFD700, 1);
+        you(g, new float[]{ox + w / 2f, oy + h / 2f}, mc.player.getYRot(), 1f);
+        g.disableScissor();
+        if (framed) g.blit(FRAME, 0, 0, fw, fh, 0, 1, 0, 1);
+        return new int[]{fw, fh};
+    }
+
+    /** World trail: a few dust particles (client-side only, nothing sent) along the next 32 blocks of the path, every
+     *  2 blocks, drifting toward the destination. The path is smoothed so it doesn't zigzag. */
+    private static void trail(Minecraft mc) {
+        if (path.length < 2 || mc.level == null || !Config.get().ravengard.mapWorldLine || !on()) return;
+        var dust = new net.minecraft.core.particles.DustParticleOptions(Config.get().ravengard.mapPathColor, 1.2f);
+        double y = mc.player.getY() + 0.25, gap = 2, phase = (ticks / 4 % 4) * 0.5, walked = 0, next = phase;
+        double[] prev = smooth(0);
+        for (int k = 1; k < path.length && walked < 32; k++) {
+            double[] cur = smooth(k);
+            double d = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+            while (next <= walked + d && d > 0) {
+                double f = (next - walked) / d;
+                mc.level.addParticle(dust, prev[0] + (cur[0] - prev[0]) * f, y, prev[1] + (cur[1] - prev[1]) * f, 0, 0, 0);
+                next += gap;
+            }
+            walked += d;
+            prev = cur;
+        }
+    }
+
+    /** Path point k in world x/z, averaged with its neighbours (3 points: 5 cut corners through walls). */
+    private static double[] smooth(int k) {
+        double x = 0, z = 0; int n = 0;
+        for (int i = Math.max(0, k - 1); i <= Math.min(path.length - 1, k + 1); i++) { x += path[i] % N; z += path[i] / N; n++; }
+        return new double[]{x / n - OFF + 0.5, z / n - OFF + 0.5};
+    }
+}
