@@ -45,7 +45,7 @@ public final class DungeonMap {
         HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, old -> (g, delta) -> {
             if (open()) drawBig(g); else old.extractRenderState(g, delta);
         });
-        dev.meowgard.core.Hud.add("rg_minimap", "Map Path", 4, 40, () -> on() && loaded != null && (destX >= 0 || Config.get().ravengard.miniMap), DungeonMap::drawSmall);
+        dev.meowgard.core.Hud.add("rg_minimap", "Minimap", 4, 40, () -> dev.meowgard.core.Hud.editing && Config.get().ravengard.map || on() && loaded != null && (destX >= 0 || Config.get().ravengard.miniMap), DungeonMap::drawSmall);
     }
 
     static boolean on() { return Config.get().ravengard.map && RunTracker.inRun(); }
@@ -64,7 +64,8 @@ public final class DungeonMap {
         if (mc.player == null) return;
         if (++ticks % 4 == 0) trail(mc);
         if (ticks % 10 != 0) return;
-        if (!on()) { if (loaded != null) { loaded = null; destX = -1; path = new int[0]; } return; }
+        if (!on()) { if (loaded != null) { loaded = null; destX = -1; path = new int[0]; } portals = new int[0]; wall = warn = null; return; }
+        readPortals(mc);
         if (ticks % 40 == 0 || loaded == null) {
             String which = which(mc);
             if (which != null && !which.equals(loaded)) load(mc, which);
@@ -123,6 +124,7 @@ public final class DungeonMap {
         } catch (Exception e) { img.close(); return; }
         loadArrow(mc);
         loadFrame(mc);
+        loadPortals(mc);
         cost = new float[N * N];
         for (int i = 0; i < N * N; i++) {
             int c = img.getPixel(i % N, i / N);
@@ -273,6 +275,9 @@ public final class DungeonMap {
             float[] p = toScreen(i % N + 0.5, i / N + 0.5);
             g.fill((int) p[0] - dot / 2, (int) p[1] - dot / 2, (int) p[0] - dot / 2 + dot, (int) p[1] - dot / 2 + dot, col);
         }
+        drawWalls(g, l, t, l + s, t + s, (x, z) -> toScreen(x, z));
+        float ps = (float) Math.max(0.25, s * zoom / N);
+        for (int k = 0; k + 2 < portals.length; k += 3) portal(g, toScreen(portals[k] + 0.5, portals[k + 1] + 0.5), portals[k + 2], ps);
         if (destX >= 0) mark(g, toScreen(destX + 0.5, destZ + 0.5), 0xFFFFD700, 3);
         if (mc.player != null) you(g, toScreen(mc.player.getX() + OFF, mc.player.getZ() + OFF), mc.player.getYRot(), (float) Math.max(0.5, Math.min(2, s * zoom / N)));
         g.disableScissor();
@@ -289,6 +294,7 @@ public final class DungeonMap {
 
     /** Hypixel's minimap frame (ui/minimap/frame.png, 155x157, 4 yellow corner marks) and its see-through middle. */
     private static final Identifier FRAME = Identifier.fromNamespaceAndPath("meowgard", "rg_frame");
+    private static boolean triedFrame;
     private static int frameW, frameH, inX, inY, inW, inH;
 
     private static void loadFrame(Minecraft mc) {
@@ -309,6 +315,111 @@ public final class DungeonMap {
             mc.getTextureManager().register(FRAME, new DynamicTexture(() -> "meowgard map frame", t));
             frameW = w; frameH = h;
         } catch (Exception ignored) {}
+    }
+
+    // ------------------------------------------------------------------ exit portals
+    /** Exit portal circles: Hypixel puts them in the Tab header as glyph \ue104 (blue) / \ue105 (red), each coloured
+     *  with its map position for their shader: x = R*2 + (G>>7), z = (G&127)*4 + (B>>6) (checked with your own
+     *  marker \ue102 against /mg pos). Read only. Flat list x, z, red(0/1). */
+    private static int[] portals = new int[0];
+    private static final Identifier[] PORTAL = {Identifier.fromNamespaceAndPath("meowgard", "rg_portal_blue"), Identifier.fromNamespaceAndPath("meowgard", "rg_portal_red")};
+    private static final int[] portalW = new int[2], portalH = new int[2];
+
+    private static void readPortals(Minecraft mc) {
+        Component h = ((TabListAccess) mc.gui.hud.getTabList()).meowgard$header();
+        if (h == null) { portals = new int[0]; return; }
+        List<Integer> out = new ArrayList<>();
+        h.visit((style, text) -> {
+            var tc = style.getColor();
+            if (tc == null) return java.util.Optional.empty();
+            for (int i = 0; i < text.length(); i++) {
+                char ch = text.charAt(i);
+                if (ch != '\ue104' && ch != '\ue105') continue;
+                int c = tc.getValue(), r = c >> 16 & 255, gr = c >> 8 & 255, b = c & 255;
+                out.add(r * 2 + (gr >> 7)); out.add((gr & 127) * 4 + (b >> 6)); out.add(ch == '\ue105' ? 1 : 0);
+            }
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        int[] a = new int[out.size()];
+        for (int i = 0; i < a.length; i++) a[i] = out.get(i);
+        portals = a;
+        readWalls(h);
+    }
+
+    // ------------------------------------------------------------------ death wall ("storm")
+    /** The closing square: Tab header glyph \ue10f = wall now (red outside), \ue10e = where it goes next (white outline),
+     *  each right after a supplementary glyph U+D0000+side (side length in map px). Centre from the colour V (24 bit):
+     *  x = (V>>13) - 768, z = ((V>>1)&4095) - 768. Worked out from Kokito's 3 dumps + 2 screenshots (sizes 384/179
+     *  and centres (223,261)/(142,293) matched). {x, z, side} or null. */
+    private static int[] wall, warn;
+
+    private static void readWalls(Component h) {
+        int[][] found = new int[2][];
+        int[] side = {0};
+        h.visit((style, text) -> {
+            var tc = style.getColor();
+            for (int i = 0; i < text.length(); ) {
+                int cp = text.codePointAt(i); i += Character.charCount(cp);
+                if (cp >= 0xD0000 && cp <= 0xD0FFF) side[0] = cp - 0xD0000;
+                else if ((cp == 0xE10E || cp == 0xE10F) && tc != null && side[0] > 0) {
+                    int v = tc.getValue() & 0xFFFFFF;
+                    found[cp == 0xE10F ? 0 : 1] = new int[]{(v >> 13) - 768, ((v >> 1) & 4095) - 768, side[0]};
+                    side[0] = 0;
+                }
+            }
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        wall = found[0]; warn = found[1];
+    }
+
+    /** Draws the wall on a map area (l,t)-(r,b) on screen; f maps map px -> screen. */
+    private static void drawWalls(GuiGraphicsExtractor g, int l, int t, int r, int b, java.util.function.BiFunction<Double, Double, float[]> f) {
+        if (wall != null) {
+            float[] a = f.apply(wall[0] - wall[2] / 2.0, wall[1] - wall[2] / 2.0), c = f.apply(wall[0] + wall[2] / 2.0, wall[1] + wall[2] / 2.0);
+            int x0 = Math.round(a[0]), y0 = Math.round(a[1]), x1 = Math.round(c[0]), y1 = Math.round(c[1]);
+            int red = 0x70B02030;
+            g.fill(l, t, r, Math.max(t, y0), red);
+            g.fill(l, Math.min(b, y1), r, b, red);
+            g.fill(l, Math.max(t, y0), Math.max(l, x0), Math.min(b, y1), red);
+            g.fill(Math.min(r, x1), Math.max(t, y0), r, Math.min(b, y1), red);
+            box(g, x0, y0, x1, y1, 0xFFC02030);
+        }
+        if (warn != null) {
+            float[] a = f.apply(warn[0] - warn[2] / 2.0, warn[1] - warn[2] / 2.0), c = f.apply(warn[0] + warn[2] / 2.0, warn[1] + warn[2] / 2.0);
+            box(g, Math.round(a[0]), Math.round(a[1]), Math.round(c[0]), Math.round(c[1]), 0xFFFFFFFF);
+        }
+    }
+
+    private static void box(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int col) {
+        g.fill(x0, y0, x1, y0 + 1, col); g.fill(x0, y1 - 1, x1, y1, col);
+        g.fill(x0, y0, x0 + 1, y1, col); g.fill(x1 - 1, y0, x1, y1, col);
+    }
+
+    private static void loadPortals(Minecraft mc) {
+        String[] names = {"portal_blue", "portal_red"};
+        for (int k = 0; k < 2; k++) {
+            portalW[k] = 0;
+            var res = mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("hypixel_ravengard", "textures/ui/minimap/" + names[k] + ".png"));
+            if (res.isEmpty()) continue;
+            try (InputStream in = res.get().open()) {
+                NativeImage t = NativeImage.read(in);
+                int w = t.getWidth(), hh = t.getHeight();
+                for (int[] c : new int[][]{{0, 0}, {w - 1, 0}, {0, hh - 1}, {w - 1, hh - 1}}) t.setPixel(c[0], c[1], 0);   // the pack's yellow corner marks
+                mc.getTextureManager().register(PORTAL[k], new DynamicTexture(() -> "meowgard portal", t));
+                portalW[k] = w; portalH[k] = hh;
+            } catch (Exception ignored) {}
+        }
+    }
+
+    /** A portal circle centred on p, scale = screen px per map px. Blue/red ring if the pack has no picture. */
+    private static void portal(GuiGraphicsExtractor g, float[] p, int red, float scale) {
+        int k = red == 1 ? 1 : 0;
+        if (portalW[k] == 0) { mark(g, p, red == 1 ? 0xFFFF4040 : 0xFF40A0FF, Math.max(2, (int) (6 * scale))); return; }
+        g.pose().pushMatrix();
+        g.pose().translate(p[0], p[1]);
+        g.pose().scale(scale, scale);
+        g.blit(PORTAL[k], -portalW[k] / 2, -portalH[k] / 2, portalW[k] - portalW[k] / 2, portalH[k] - portalH[k] / 2, 0, 1, 0, 1);
+        g.pose().popMatrix();
     }
 
     private static void loadArrow(Minecraft mc) {
@@ -351,10 +462,15 @@ public final class DungeonMap {
     /** Small HUD map like Hypixel's: its frame, 1 pixel per block (about 135 blocks across). */
     private static int[] drawSmall(GuiGraphicsExtractor g, boolean preview) {
         Minecraft mc = Minecraft.getInstance();
+        if (preview && frameW == 0 && !triedFrame) { triedFrame = true; loadFrame(mc); }   // in the HUD editor outside a run
         boolean framed = frameW > 0;
         int w = framed ? inW : 96, h = framed ? inH : 96, ox = framed ? inX : 0, oy = framed ? inY : 0;
         int fw = framed ? frameW : 96, fh = framed ? frameH : 96;
-        if (preview && (loaded == null || mc.player == null)) { g.fill(0, 0, fw, fh, 0x80303040); return new int[]{fw, fh}; }
+        if (preview && (loaded == null || mc.player == null)) {
+            if (framed) { g.fill(ox, oy, ox + w, oy + h, 0xFF1A1A24); g.blit(FRAME, 0, 0, fw, fh, 0, 1, 0, 1); }
+            else g.fill(0, 0, fw, fh, 0x80303040);
+            return new int[]{fw, fh};
+        }
         if (mc.player == null || loaded == null) return null;
         double px = mc.player.getX() + OFF, pz = mc.player.getZ() + OFF;
         float u0 = (float) ((px - w / 2.0) / N), v0 = (float) ((pz - h / 2.0) / N);
@@ -366,6 +482,9 @@ public final class DungeonMap {
             int x = (int) Math.floor(i % N - px + w / 2.0), y = (int) Math.floor(i / N - pz + h / 2.0);
             if (x >= 0 && y >= 0 && x < w && y < h) g.fill(ox + x, oy + y, ox + x + 1, oy + y + 1, col);
         }
+        drawWalls(g, ox, oy, ox + w, oy + h, (x, z) -> new float[]{(float) (ox + x - px + w / 2.0), (float) (oy + z - pz + h / 2.0)});
+        for (int k = 0; k + 2 < portals.length; k += 3)
+            portal(g, new float[]{(float) (ox + portals[k] + 0.5 - px + w / 2.0), (float) (oy + portals[k + 1] + 0.5 - pz + h / 2.0)}, portals[k + 2], 1f);
         if (destX >= 0) mark(g, new float[]{(float) (ox + destX - px + w / 2.0), (float) (oy + destZ - pz + h / 2.0)}, 0xFFFFD700, 1);
         you(g, new float[]{ox + w / 2f, oy + h / 2f}, mc.player.getYRot(), 1f);
         g.disableScissor();

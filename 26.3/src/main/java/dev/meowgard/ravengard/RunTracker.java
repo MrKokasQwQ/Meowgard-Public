@@ -140,7 +140,10 @@ public final class RunTracker {
         // used to drop "now" and give a negative profit when Hypixel moved you without a join/leave event
         if (Boolean.FALSE.equals(hudDungeon)) { if (sawDungeon) end(false); return; }
         if (Boolean.TRUE.equals(hudDungeon)) sawDungeon = true;
-        now = inventoryValue(mc);
+        // escaping through a portal empties your inventory (you turn into a ghost) before the HUD turns to town:
+        // a sudden drop to 0 keeps what you had (Kokito's clip: Now 118, then "left with 0")
+        int v = inventoryValue(mc);
+        if (v > 0 || now == 0) now = v;
     }
     private static boolean sawDungeon;
 
