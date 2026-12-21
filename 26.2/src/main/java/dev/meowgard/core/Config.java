@@ -68,6 +68,8 @@ public final class Config {
             if (Files.exists(FILE)) {
                 Root r = GSON.fromJson(Files.readString(FILE), Root.class);
                 if (r != null) root = r;
+                // Kokito: Gray is the default theme; switch everyone still on the old default (Galaxy) once
+                if (!root.misc.grayDefault) { root.misc.grayDefault = true; if (root.misc.theme == 0) root.misc.theme = 1; saveNow(); }
             } else {
                 root = MeowtilsImport.firstRun();
                 saveNow();
@@ -301,7 +303,8 @@ public final class Config {
         public java.util.Set<String> craftUnprotected = new java.util.LinkedHashSet<>();
         public boolean modMessages = true;
         /** Menu theme: 0 Galaxy, 1 Gray, 3 Cat, 4 Custom. */
-        public int theme = 0;
+        public int theme = 1;
+        public boolean grayDefault = false;   // set once the Galaxy -> Gray switch ran
         public int brightness = 100;
         public int hudOpacity = 100;
         public boolean textShadow = true;
