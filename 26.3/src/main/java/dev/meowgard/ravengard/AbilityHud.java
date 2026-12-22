@@ -239,10 +239,10 @@ public final class AbilityHud {
             }
             if (icon.isEmpty() && !fake) continue;
             g.fill(x, 0, x + 22, 22, 0xAA1A1A24);
-            if (fake) {
-                String c = s == R ? "⚔" : "✦";
-                g.text(mc.font, c, x + 11 - mc.font.width(c) / 2, 7, 0xFFE0E0E0, false);
-            } else g.item(icon, x + 3, 3);
+            // Always a symbol: Hypixel's pack models the ability items as tilted diamonds placed far off the slot
+            // (they floated in the middle of the screen when drawn as items).
+            String c = s == R ? "⚔" : "✦";
+            g.text(mc.font, c, x + 11 - mc.font.width(c) / 2, 7, 0xFFE0E0E0, false);
             String timer = null;
             if (activeLeft > 0) {
                 long len = Math.max(1, s.duration > 0 ? (long) (s.duration * 1000) : cdLen);

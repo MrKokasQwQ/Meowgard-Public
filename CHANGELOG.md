@@ -2,6 +2,9 @@
 
 Newest first. Each release's notes on GitHub come from its section here.
 
+## v0.1.64
+- Ability Timers: the box shows ⚔ (R) and ✦ (F) instead of the ability items, which Hypixel's pack drew as diamonds floating mid-screen.
+
 ## v0.1.63
 - Run Profit always shows the crown icon (also on the Profit and Total lines), even right after a restart.
 - Ability Timers preview in the HUD editor uses symbols (no more floating diamonds).
