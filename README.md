@@ -42,3 +42,6 @@ Each version has its own folder. `cd 26.2` (or `26.3`) and run `./gradlew build`
 
 ## License
 GPL-3.0-or-later (see `LICENSE`). Credits: see `src/main/resources/CREDITS.txt` in each version folder.
+
+## Is it safe?
+The whole source is here. You can build the jar yourself and check it matches the release: see [BUILDING.md](BUILDING.md).

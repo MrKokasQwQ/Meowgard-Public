@@ -36,5 +36,6 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then TAG="v$(grep ^mod_version 26.2/gradle.properties | cut -d= -f2)"; fi
           # Notes = this version's section of CHANGELOG.md ("## v0.1.60" up to the next "## "), then the jar tip.
           awk -v t="## $TAG" '$0==t{on=1;next} /^## /{on=0} on' CHANGELOG.md 2>/dev/null > notes.md || true
+          { echo; echo "SHA-256 (build it yourself and compare, see BUILDING.md):"; echo '```'; (cd out && sha256sum *.jar); echo '```'; } >> notes.md
           printf '\nPick the jar for your Minecraft version (mc26.2 or mc26.3). Needs Fabric Loader and Fabric API.\n' >> notes.md
           gh release create "$TAG" out/*.jar --repo "$GITHUB_REPOSITORY" --title "Meowgard $TAG" --notes-file notes.md

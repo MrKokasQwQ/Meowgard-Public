@@ -39,3 +39,10 @@ fabricApi {
         eula = true
     }
 }
+
+// Reproducible jars: no file dates, fixed file order, so building this source gives the same bytes as the release
+// (compare with the SHA-256 in the release notes; see BUILDING.md).
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
