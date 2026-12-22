@@ -131,8 +131,6 @@ public final class ConfigScreen {
         List<Row> r = new ArrayList<>();
         r.add(Row.toggle("Ability timers", "Shows your R and F abilities in dungeons. Blue while one is active, grey while it cools down (from the item's lore; an earring's Ability Cooldown Reduction counts). Move it with /mg gui.",
             () -> rg.abilityHud, x -> rg.abilityHud = x));
-        r.add(Row.toggle("Hide Hypixel's icons", "Hides Hypixel's own two ability diamonds (they can't be moved) while these timers are on.",
-            () -> rg.hideHypixelAbilities, x -> rg.hideHypixelAbilities = x));
         return r;
     }
 

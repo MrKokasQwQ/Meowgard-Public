@@ -233,13 +233,16 @@ public final class AbilityHud {
         for (Slot s : new Slot[]{R, F}) {
             ItemStack icon = s.stack;
             long activeLeft = s.activeEnd - now, cdLeft = s.cdEnd - now, cdLen = Math.max(1, s.cdEnd - s.cdStart);
-            if (preview && icon.isEmpty()) {
-                icon = new ItemStack(s == R ? Items.IRON_AXE : Items.GOLDEN_APPLE);
+            boolean fake = preview && icon.isEmpty();
+            if (fake) {   // no vanilla items here: Hypixel's pack re-models them (drew floating diamonds in the editor)
                 activeLeft = s == R ? 6000 : 0; cdLeft = s == R ? 20000 : 12000; cdLen = 25000;
             }
-            if (icon.isEmpty()) continue;
+            if (icon.isEmpty() && !fake) continue;
             g.fill(x, 0, x + 22, 22, 0xAA1A1A24);
-            g.item(icon, x + 3, 3);
+            if (fake) {
+                String c = s == R ? "⚔" : "✦";
+                g.text(mc.font, c, x + 11 - mc.font.width(c) / 2, 7, 0xFFE0E0E0, false);
+            } else g.item(icon, x + 3, 3);
             String timer = null;
             if (activeLeft > 0) {
                 long len = Math.max(1, s.duration > 0 ? (long) (s.duration * 1000) : cdLen);

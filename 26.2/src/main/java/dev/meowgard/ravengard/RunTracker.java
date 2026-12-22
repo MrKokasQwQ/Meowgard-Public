@@ -115,6 +115,10 @@ public final class RunTracker {
     /** Ravengard's crown symbol, copied from the first "<crown>5 Crowns" lore line we read (its own font/colour). */
     private static Component crownIcon;
     public static Component crownIcon() { return crownIcon; }
+    /** The copied crown, or a gold 👑 from the game's font until an item with crowns was read (e.g. after a restart). */
+    private static Component crown() {
+        return crownIcon != null ? crownIcon.copy() : Component.literal("👑").withStyle(net.minecraft.ChatFormatting.GOLD);
+    }
 
     private static Component icon(Component line) {
         Component[] out = {null};
@@ -132,8 +136,7 @@ public final class RunTracker {
     /** "<crown>n" in yellow, or "n Crowns" before we've seen the symbol. */
     private static Component amount(String label, int n, String colour) {
         var c = Component.literal(label);
-        if (crownIcon != null) return c.append(crownIcon.copy()).append(Component.literal(colour + n));
-        return c.append(Component.literal(colour + n));
+        return c.append(crown()).append(Component.literal(colour + n));
     }
 
     /** Your inventory's worth: hotbar, inventory, armor and offhand. */
@@ -228,7 +231,7 @@ public final class RunTracker {
 
     private static net.minecraft.network.chat.MutableComponent title() {
         var t = Component.literal("");
-        if (crownIcon != null) t.append(crownIcon.copy()).append(Component.literal(" "));
+        t.append(crown()).append(Component.literal(" "));
         return t.append(Component.literal("§6§lRun Profit"));
     }
 
@@ -239,9 +242,9 @@ public final class RunTracker {
             l.add(title().append(Component.literal(" §7(" + time(System.currentTimeMillis() - startedAt) + ")")));
             l.add(amount("§7Brought: ", brought, "§e"));
             l.add(amount("§7Now: ", now, "§e"));
-            l.add(Component.literal("§7Profit: " + signed(now - brought)));
+            l.add(Component.literal("§7Profit: ").append(crown()).append(Component.literal(signed(now - brought))));
         } else l.add(title());
-        if (runs > 0) l.add(Component.literal("§8Total: " + signed(total) + " §8(" + runs + (runs == 1 ? " run)" : " runs)")));
+        if (runs > 0) l.add(Component.literal("§8Total: ").append(crown()).append(Component.literal(signed(total) + " §8(" + runs + (runs == 1 ? " run)" : " runs)"))));
         return l;
     }
 

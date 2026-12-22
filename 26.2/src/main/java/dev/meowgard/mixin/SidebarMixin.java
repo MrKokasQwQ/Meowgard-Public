@@ -19,7 +19,7 @@ public class SidebarMixin {
         MutableComponent line = op.call(team, name);
         if (dev.meowgard.ravengard.DungeonMap.hidesHypixelMinimap() && dev.meowgard.ravengard.DungeonMap.minimapLine(line.getString()))
             return Component.empty();
-        Component out = dev.meowgard.ravengard.AbilityHud.hideIcons(dev.meowgard.ravengard.VanillaBars.filterLine(team, line));
+        Component out = dev.meowgard.ravengard.VanillaBars.filterLine(team, line);
         return out instanceof MutableComponent m ? m : out.copy();
     }
 

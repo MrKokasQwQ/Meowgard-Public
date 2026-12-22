@@ -2,6 +2,12 @@
 
 Newest first. Each release's notes on GitHub come from its section here.
 
+## v0.1.63
+- Run Profit always shows the crown icon (also on the Profit and Total lines), even right after a restart.
+- Ability Timers preview in the HUD editor uses symbols (no more floating diamonds).
+- No longer hides Hypixel's R/F ability icons: it pushed the L / Tab key hints out of place.
+- New: build it yourself and compare the SHA-256 (see BUILDING.md).
+
 ## v0.1.60
 - Menu icons are now symbols from Minecraft's own font (no texture pack needed).
 - Gray is the default menu theme.
