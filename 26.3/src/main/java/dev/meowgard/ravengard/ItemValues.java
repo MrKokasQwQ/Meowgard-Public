@@ -93,7 +93,7 @@ public final class ItemValues {
     public static void slot(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
         var rg = Config.get().ravengard;
         if (stack == null || stack.isEmpty() || button(stack)) return;
-        if (Crafts.needed(stack)) outline(g, x, y, 0xFF000000 | rg.craftColor);
+        if (Crafts.needed(stack) || Salvage.givesWanted(stack) || Salvage.unsalvaged(stack)) outline(g, x, y, 0xFF000000 | rg.craftColor);
         int v = RunTracker.crowns(stack);
         if (v <= 0) return;
         if (rg.valuable && v >= rg.valuableMin) {

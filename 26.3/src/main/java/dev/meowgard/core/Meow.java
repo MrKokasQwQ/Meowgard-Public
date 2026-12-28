@@ -32,6 +32,8 @@ public final class Meow implements ClientModInitializer {
         dev.meowgard.ravengard.VanillaBars.init();
         dev.meowgard.ravengard.RunTracker.init();
         dev.meowgard.ravengard.AbilityHud.init();
+        dev.meowgard.ravengard.StormTimer.register();
+        dev.meowgard.ravengard.ChargeBar.register();
         dev.meowgard.ravengard.Crafts.init();
         dev.meowgard.ravengard.LootHighlight.init();
         dev.meowgard.ravengard.DungeonMap.init();
@@ -48,11 +50,14 @@ public final class Meow implements ClientModInitializer {
             dev.meowgard.ravengard.RunTracker.tick(mc);
             dev.meowgard.ravengard.AbilityHud.tick(mc);
             dev.meowgard.ravengard.Crafts.tick(mc);
+            dev.meowgard.ravengard.Salvage.tick(mc);
             dev.meowgard.ravengard.LootHighlight.tick(mc);
             dev.meowgard.ravengard.DungeonMap.tick(mc);
             dev.meowgard.ravengard.ParryHelper.tick(mc);
             dev.meowgard.debug.SoundLog.tick(mc);
             dev.meowgard.chat.AutoMeow.tick(mc);
+            dev.meowgard.ravengard.TeammateGlow.tick(mc);
+            dev.meowgard.ravengard.StormTimer.tick(mc);
             CommandKeybinds.tick();
             Updater.tick();
             SpotifyHud.tick();
@@ -67,6 +72,7 @@ public final class Meow implements ClientModInitializer {
             String plain = Chat.strip(message.getString());
             dev.meowgard.chat.AutoMeow.onChat(plain);
             dev.meowgard.ravengard.RunTracker.onChat(plain);
+            dev.meowgard.ravengard.StormTimer.onChat(plain);
             dev.meowgard.ravengard.AbilityHud.onChat(plain);
         });
 
@@ -118,9 +124,12 @@ public final class Meow implements ClientModInitializer {
                 if (pl != null) dev.meowgard.core.Chat.info(String.format(java.util.Locale.ROOT, "You're at X %.1f  Y %.1f  Z %.1f  (map: %s)", pl.getX(), pl.getY(), pl.getZ(),
                     dev.meowgard.ravengard.DungeonMap.loaded() == null ? "none" : dev.meowgard.ravengard.DungeonMap.loaded()));
             }); return 1; }));
+            root.then(literal("salvagemode").executes(c -> { Minecraft.getInstance().execute(dev.meowgard.ravengard.Salvage::toggleMode); return 1; }));
+            root.then(literal("materials").executes(c -> { dev.meowgard.gui.MaterialsScreen.open(); return 1; }));
             root.then(literal("abilities").executes(c -> { Minecraft.getInstance().execute(() -> {
                 for (String l : dev.meowgard.ravengard.AbilityHud.report().split("\n")) dev.meowgard.core.Chat.info(l);
             }); return 1; }));
+            root.then(literal("menuexport").executes(c -> { Minecraft.getInstance().execute(dev.meowgard.debug.MapExport::menus); return 1; }));
             root.then(literal("mapexport").executes(c -> { Minecraft.getInstance().execute(dev.meowgard.debug.MapExport::run); return 1; }));
             root.then(literal("tab").executes(c -> { Minecraft.getInstance().execute(dev.meowgard.debug.TabDump::run); return 1; }));
             root.then(literal("sounds").executes(c -> { Minecraft.getInstance().execute(dev.meowgard.debug.SoundLog::toggle); return 1; }));

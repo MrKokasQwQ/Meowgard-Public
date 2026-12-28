@@ -165,6 +165,11 @@ public final class RunTracker {
             if (active) { try { now = Integer.parseInt(em.group(2).replace(",", "")); } catch (NumberFormatException ignored) {} end(false); }
             return;
         }
+        Matcher km = Pattern.compile("^(\\S+) was defeated by (.+?)!?$").matcher(t);
+        if (km.find() && active) {
+            if (km.group(2).equals(me) && !km.group(1).equals(me)) kills++;
+            if (km.group(1).equals(me)) killer = km.group(2);
+        }
         if (dm.find() && dm.group(1).equals(me)) {
             if (m0.player != null) DungeonMap.died(m0.player.getX(), m0.player.getZ());
             if (active) end(true);
@@ -181,6 +186,7 @@ public final class RunTracker {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         active = true;
+        kills = 0; killer = null;
         startedAt = lastStartMsg = System.currentTimeMillis();
         brought = now = inventoryValue(mc);
         sawDungeon = false;
@@ -204,6 +210,7 @@ public final class RunTracker {
         var items = new ArrayList<ItemStack>();
         for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) items.add(mc.player.getInventory().getItem(i));
         ItemValues.learn(items);
+        Salvage.learnNames(items);
     }
     private static boolean sawDungeon;
 
@@ -224,9 +231,26 @@ public final class RunTracker {
         runs++;
         total += profit;
         save();
-        String time = time(System.currentTimeMillis() - startedAt);
-        if (died) Chat.info("§cYou died §7(" + time + "): lost §e" + now + " Crowns §7of loot. Profit: " + signed(profit) + " §7(you brought §e" + brought + "§7)");
-        else Chat.info("§aRun over §7(" + time + "): left with §e" + now + " Crowns§7. Profit: " + signed(profit) + " §7(you brought §e" + brought + "§7)");
+        summary(died, profit);
+    }
+
+    /** Kills this run (chat "<someone> was defeated by <you>!") and who got you. */
+    private static int kills;
+    private static String killer;
+
+    /** Match summary in chat when a run ends: our own layout, only on your screen. */
+    private static void summary(boolean died, int profit) {
+        if (!Config.get().ravengard.matchSummary) { kills = 0; killer = null; return; }
+        String map = DungeonMap.loaded();
+        String where = (mode != null ? mode : "") + (map != null ? (mode != null ? " · " : "") + Character.toUpperCase(map.charAt(0)) + map.substring(1) : "");
+        Chat.reply(Component.literal("§8§m                                        "));
+        Chat.reply(Component.literal(" ").append(crown()).append(Component.literal(" §6§lRUN SUMMARY" + (where.isEmpty() ? "" : " §8(" + where + ")"))));
+        Chat.reply(Component.literal(died ? "  §7Result: §cDefeated" + (killer != null ? " §7by §f" + killer : "") : "  §7Result: §aEscaped"));
+        Chat.reply(Component.literal("  §7Time: §f" + time(System.currentTimeMillis() - startedAt) + "   §7Kills: §f" + kills));
+        Chat.reply(Component.literal("  §7Loot: ").append(crown()).append(Component.literal("§e" + brought + " §7→ ")).append(crown())
+            .append(Component.literal("§e" + (died ? 0 : now) + "   §7Profit: " + signed(profit))));
+        Chat.reply(Component.literal("§8§m                                        "));
+        kills = 0; killer = null;
     }
 
     private static net.minecraft.network.chat.MutableComponent title() {

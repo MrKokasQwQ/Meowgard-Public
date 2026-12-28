@@ -34,6 +34,7 @@ public final class Crafts {
         new FontDescription.Resource(Identifier.fromNamespaceAndPath("meowgard", "icons"))).withColor(0xFFFFFF));
     /** Ravengard's ✗, copied from a "(0/2) ✗" lore line. */
     private static Component cross;
+    public static Component cross() { return cross; }
 
     public static void init() {
         Hud.addLines("rg_crafts", "Crafting", 4, 240, () -> RunTracker.inRun() || !Config.get().ravengard.crafts.isEmpty(), Crafts::lines,
@@ -101,18 +102,27 @@ public final class Crafts {
         return false;
     }
 
+    /** Menu buttons in the Materials menu ("Next Page", "Go Back", ...): their names start with Ravengard icon glyphs. */
+    public static boolean button(String name) {
+        for (char c : name.toCharArray()) if (c >= 0xE000 && c <= 0xF8FF || Character.isSurrogate(c)) return true;
+        return java.util.Set.of("Go Back", "Next Page", "Previous Page", "Lock Box", "Close").contains(name.trim()) || name.contains("Material Stor");
+    }
+
     public static void tick(Minecraft mc) {
         // the Materials menu (his screenshot): its own slots are the bag; remember the counts
         if (mc.gui.screen() instanceof AbstractContainerScreen<?> ms && ms.getTitle().getString().contains("Materials") && mc.player != null) {
             java.util.Map<String, Integer> bag = new java.util.HashMap<>();
+            java.util.List<ItemStack> dump = new java.util.ArrayList<>();
             for (var sl : ms.getMenu().slots) {
                 if (sl.container == mc.player.getInventory() || !sl.hasItem()) continue;
                 ItemStack st = sl.getItem();
-                if (st.get(DataComponents.LORE) == null || Chat.strip(st.getHoverName().getString()).contains("Expand")) continue;
+                if (st.get(DataComponents.LORE) == null || Chat.strip(st.getHoverName().getString()).contains("Expand") || button(Chat.strip(st.getHoverName().getString()))) continue;
                 bag.merge(Chat.strip(st.getHoverName().getString()).trim(), st.getCount(), Integer::sum);
+                Salvage.picture(st);
+                dump.add(st);
             }
             var cur = Config.get().ravengard.matBag;
-            if (!bag.equals(cur)) { cur.clear(); cur.putAll(bag); Config.save(); }
+            if (!bag.equals(cur)) { cur.clear(); cur.putAll(bag); Config.save(); Salvage.dumpMenu(dump); }
         }
         int key = Config.get().ravengard.craftKey;
         if (key < 0 || Keys.pressedMods(key) < 0) return;

@@ -35,7 +35,9 @@
     "TrueTypeColorMixin",
     "MinecraftGlowMixin",
     "DisplayGlowMixin",
-    "WidgetThemeMixin"
+    "ItemLayerFillMixin",
+    "WidgetThemeMixin",
+    "TextDisplayRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

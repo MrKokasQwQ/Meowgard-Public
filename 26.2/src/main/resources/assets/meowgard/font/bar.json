@@ -1,0 +1,4 @@
+{"providers":[
+ {"type":"bitmap","file":"meowgard:font/bar.png","ascent":7,"height":8,"chars":["\ue000"]},
+ {"type":"space","advances":{"\ue001":-1,"\ue002":1}}
+]}

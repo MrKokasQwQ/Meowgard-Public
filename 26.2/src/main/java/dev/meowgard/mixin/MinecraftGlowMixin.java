@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MinecraftGlowMixin {
     @ModifyReturnValue(method = "shouldEntityAppearGlowing", at = @At("RETURN"))
     private boolean meowgard$glow(boolean glowing, Entity e) {
-        return glowing || dev.meowgard.ravengard.LootHighlight.GLOW.containsKey(e.getId());
+        return glowing || dev.meowgard.ravengard.LootHighlight.GLOW.containsKey(e.getId())
+            || dev.meowgard.ravengard.TeammateGlow.GLOW.contains(e.getId());
     }
 }

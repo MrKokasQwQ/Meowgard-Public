@@ -170,7 +170,7 @@ public final class ParryHelper {
     // ------------------------------------------------------------------ recorder (parry-rec.txt)
 
     /** One mob part's look at one tick: where it is, its rotation (data 13) and offset (data 11), only when it changed. */
-    private record Snap(long t, int id, String mob, String part, double x, double y, double z, String rot, String off) {}
+    private record Snap(long t, int id, String grp, String mob, String part, double x, double y, double z, String rot, String off) {}
     private static final java.util.ArrayDeque<Snap> SNAPS = new java.util.ArrayDeque<>();
     private static final Map<Integer, String> LAST_SNAP = new HashMap<>();
     private static final Map<Integer, Snap> LATEST = new HashMap<>();   // every part's current look (also ones that don't move)
@@ -228,12 +228,18 @@ public final class ParryHelper {
             String sig = String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f ", e.getX(), e.getY(), e.getZ()) + rot + " " + off;
             present.add(e.getId());
             if (sig.equals(LAST_SNAP.put(e.getId(), sig))) continue;
-            Snap sn = new Snap(now, e.getId(), rest.substring(0, j), rest.substring(j + 1), e.getX(), e.getY(), e.getZ(), rot, off);
+            // which mob a part belongs to: all parts of one mob ride the same root entity (from Ravengard Plus,
+            // Apache-2.0, Bestiary.groups); parts riding nothing fall back to "same mob name within 1 block"
+            Entity root = e.getRootVehicle();
+            String grp = root != e ? "r" + root.getId() : null;
+            if (grp == null) for (Snap o : LATEST.values())
+                if (o.mob().equals(rest.substring(0, j)) && Math.hypot(o.x() - e.getX(), o.z() - e.getZ()) < 1) { grp = o.grp(); break; }
+            if (grp == null) grp = "p" + e.getId();
+            Snap sn = new Snap(now, e.getId(), grp, rest.substring(0, j), rest.substring(j + 1), e.getX(), e.getY(), e.getZ(), rot, off);
             SNAPS.add(sn);
             LATEST.put(e.getId(), sn);
-            Group g = null;
-            for (Group o : GROUPS.values()) if (o.mob.equals(sn.mob()) && Math.hypot(o.x - e.getX(), o.z - e.getZ()) < 1) { g = o; break; }
-            if (g == null) { g = new Group(); g.mob = sn.mob(); g.runStart = now; GROUPS.put(sn.mob() + "#" + e.getId(), g); }
+            Group g = GROUPS.get(grp);
+            if (g == null) { g = new Group(); g.mob = sn.mob(); g.runStart = now; GROUPS.put(grp, g); }
             if (now - g.last > 200) g.runStart = now;
             g.last = now; g.x = e.getX(); g.z = e.getZ();
         }
@@ -254,8 +260,8 @@ public final class ParryHelper {
         if (near == null) return;
         java.util.Set<Integer> ids = new java.util.HashSet<>();
         for (Snap sn : latest.values())
-            if (sn.mob().equals(near.mob()) && Math.abs(sn.x() - near.x()) < 0.6 && Math.abs(sn.z() - near.z()) < 0.6) ids.add(sn.id());
-        StringBuilder b = new StringBuilder(String.format(java.util.Locale.ROOT, "== %s %s %.1fm ping %d\n",
+            if (sn.grp().equals(near.grp())) ids.add(sn.id());
+        StringBuilder b = new StringBuilder(String.format(java.util.Locale.ROOT, "== %s %s %.1fm ping %d group " + near.grp() + "\n",
             java.time.LocalDateTime.now().format(TIME), near.mob(), Math.sqrt(best), ping(mc)) + "   result " + result + "\n");
         for (int id : ids) { Snap sn = latest.get(id); b.append(String.format(java.util.Locale.ROOT, "  now %s rot %s off %s\n", sn.part(), sn.rot(), sn.off())); }
         for (Snap sn : SNAPS) if (ids.contains(sn.id()))
@@ -323,13 +329,12 @@ public final class ParryHelper {
             heavy = warnHeavy;
         }
         String text = heavy ? "HEAVY" : left <= 0 ? "PARRY NOW" : "PARRY";
-        int col = heavy ? 0xFFC060FF : left <= 0 ? 0xFF55FF55 : 0xFFFFFFFF;
+        int col = heavy ? 0xFFC060FF : left <= 0 ? RgStyle.GREEN : RgStyle.GOLD;
         int w = 60;
         int tw = mc.font.width(text);
-        g.text(mc.font, text, (w - tw) / 2, 0, col, true);
-        g.fill(0, 11, w, 14, 0xA0000000);
-        g.fill(0, 11, Math.round(w * left), 14, col);
-        return new int[]{w, 14};
+        g.text(mc.font, text, (w - tw) / 2, 0, heavy || left <= 0 ? col : RgStyle.TEXT, true);
+        RgStyle.bar(g, 0, 11, w, 2, left, col);
+        return new int[]{w, 13};
     }
 
     private static final java.time.format.DateTimeFormatter TIME = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");

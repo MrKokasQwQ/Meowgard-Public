@@ -18,6 +18,6 @@ public class ItemTooltipMixin {
             if (c.getString().equals(id)) continue;
             out.add(c);
         }
-        return dev.meowgard.ravengard.Crafts.checks(out);
+        return dev.meowgard.ravengard.Gear.tooltip((ItemStack) (Object) this, dev.meowgard.ravengard.Salvage.tooltip((ItemStack) (Object) this, dev.meowgard.ravengard.Crafts.checks(out)));
     }
 }

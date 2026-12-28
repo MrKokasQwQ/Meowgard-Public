@@ -238,7 +238,7 @@ public final class AbilityHud {
                 activeLeft = s == R ? 6000 : 0; cdLeft = s == R ? 20000 : 12000; cdLen = 25000;
             }
             if (icon.isEmpty() && !fake) continue;
-            g.fill(x, 0, x + 22, 22, 0xAA1A1A24);
+            RgStyle.panel(g, x + 3, 3, 16, 16);
             // Always a symbol: Hypixel's pack models the ability items as tilted diamonds placed far off the slot
             // (they floated in the middle of the screen when drawn as items).
             String c = s == R ? "⚔" : "✦";
@@ -247,16 +247,16 @@ public final class AbilityHud {
             if (activeLeft > 0) {
                 long len = Math.max(1, s.duration > 0 ? (long) (s.duration * 1000) : cdLen);
                 int h = (int) Math.ceil(22 * Math.min(1, activeLeft / (double) len));
-                g.fill(x, 22 - h, x + 22, 22, 0x883C8CFF);
+                g.fill(x, 22 - h, x + 22, 22, (RgStyle.BLUE & 0xFFFFFF) | 0x88000000);
                 timer = secs(activeLeft);
             } else if (cdLeft > 0) {
                 int h = (int) Math.ceil(22 * Math.min(1, cdLeft / (double) cdLen));
                 g.fill(x, 22 - h, x + 22, 22, 0xAA505050);
                 timer = secs(cdLeft);
             }
-            if (timer != null) g.text(mc.font, timer, x + 11 - mc.font.width(timer) / 2, 7, activeLeft > 0 ? 0xFF9FD4FF : 0xFFFFFFFF, true);
+            if (timer != null) g.text(mc.font, timer, x + 11 - mc.font.width(timer) / 2, 7, activeLeft > 0 ? 0xFF9FD4FF : RgStyle.GOLD, true);
             g.text(mc.font, s.label, x + 11 - mc.font.width(s.label) / 2, 24, 0xFFFFFFFF, true);
-            x += 26;
+            x += 32;   // room for Ravengard's frame edges (they overlapped at 26)
         }
         return new int[]{Math.max(22, x - 4), 33};
     }

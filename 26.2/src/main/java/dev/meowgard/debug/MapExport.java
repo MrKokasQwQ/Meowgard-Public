@@ -20,6 +20,23 @@ import java.util.Map;
 public final class MapExport {
     private MapExport() {}
 
+    /** /mg menuexport: copies Hypixel's menu pictures (textures/ui/menu/**) to config/meowgard/menuexport, so the
+     *  /mg materials screen can be matched to their menus. Nothing is sent anywhere. */
+    public static void menus() {
+        Minecraft mc = Minecraft.getInstance();
+        Path out = mc.gameDirectory.toPath().resolve("config/meowgard/menuexport");
+        try {
+            int n = 0;
+            var rm = mc.getResourceManager();
+            for (var e : rm.listResources("textures/ui/menu", id -> id.getNamespace().equals("hypixel_ravengard") && id.getPath().endsWith(".png")).entrySet()) {
+                Path to = out.resolve(e.getKey().getPath().substring("textures/".length()));
+                Files.createDirectories(to.getParent());
+                try (InputStream in = e.getValue().open()) { Files.write(to, in.readAllBytes()); n++; }
+            }
+            Chat.info(n == 0 ? "§cNo menu pictures found: join Ravengard first (the server pack must be loaded)." : "Saved " + n + " menu pictures to config/meowgard/menuexport.");
+        } catch (Exception ex) { Chat.info("§cCouldn't export: " + ex); }
+    }
+
     public static void run() {
         Minecraft mc = Minecraft.getInstance();
         Path out = mc.gameDirectory.toPath().resolve("config/meowgard/mapexport");

@@ -261,6 +261,12 @@ public final class Config {
     }
 
     public static final class Ravengard {
+        /** Your class, read from the class tag on your R/F ability items (ClassCheck). */
+        public String myClass = "";
+        /** Materials picked in /mg materials: items that salvage into them get outlined. */
+        public java.util.Set<String> wantedMats = new java.util.TreeSet<>();
+        /** /mg salvagemode: outline items you never salvaged. */
+        public boolean salvageMode = false;
         /** Ravengard's health and stamina bars drawn as hearts and a hunger bar; their numbers in small text above. */
         public boolean vanillaBars = false, barNumbers = true;
         /** Run Profit: Crowns brought into a run vs. what you leave with (HUD + a chat line when it ends). */
@@ -280,6 +286,7 @@ public final class Config {
         public int mapPathColor = 0x00E5FF;
         /** Trail look: 0 dust, 1 fewer dust, 2 line, 3 off (mapWorldLine false). Cursor key: hold or toggle it while
          *  the Tab map is open to move a cursor; without it the camera moves as usual. */
+        public boolean teammateGlow = true, stormTimer = true, weaponDps = true, bowCharge = true, upgrades = true, mobBars = true, matchSummary = true;
         public int mapTrail = 0, mapCursorKey = 351;   // middle mouse button (alt + Tab would switch windows)
         public boolean mapCursorToggle = false;
         /** Item value on slots (crown + number at the top), and an outline on items worth valuableMin+ crowns. */

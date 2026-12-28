@@ -34,6 +34,8 @@ import java.util.PriorityQueue;
 public final class DungeonMap {
     private static final Identifier TEX = Identifier.fromNamespaceAndPath("meowgard", "rg_map");
     private static final int N = 512, OFF = 256;
+    /** Map picture colours (from mooncake39's Ravenguard, MIT): walls, and the door edge/middle. */
+    private static final java.util.Set<Integer> WALL = java.util.Set.of(0x434356, 0x38384B, 0x3D3D50), DOOR = java.util.Set.of(0xBD6600, 0xFFD83D, 0xFFCE47);
     private static String loaded;           // "crypt" / "ruins"
     private static float[] cost;            // per pixel, <0 = blocked
     private static int destX = -1, destZ = -1, lastFrom = -1, lastDest = -1;
@@ -90,7 +92,25 @@ public final class DungeonMap {
             return;
         }
         int from = pz * N + px, dest = destZ * N + destX;
-        if (from != lastFrom || dest != lastDest) { path = find(from, dest, true); if (path.length == 0) path = find(from, dest, false); lastFrom = from; lastDest = dest; }
+        if (dest != lastDest) { worldFailed = false; route(from, dest); }
+        else if (from != lastFrom) {
+            // still on the path: just cut off what's behind you (a full search every block made FPS drop)
+            int on = -1;
+            for (int k = 0; k < Math.min(path.length, 40) && on < 0; k++)
+                if (Math.abs(path[k] % N - px) <= 1 && Math.abs(path[k] / N - pz) <= 1) on = k;
+            if (on >= 0) { path = Arrays.copyOfRange(path, on, path.length); lastFrom = from; }
+            else if (ticks - lastFind >= 10) route(from, dest);
+        }
+    }
+
+    private static boolean worldFailed;
+    private static int lastFind;
+
+    private static void route(int from, int dest) {
+        lastFind = ticks;
+        int[] p = worldFailed ? new int[0] : find(from, dest, true);
+        if (p.length == 0) { worldFailed = true; p = find(from, dest, false); }
+        path = p; lastFrom = from; lastDest = dest;
     }
 
     /** Our minimap is on: Hypixel's is hidden (it's sidebar lines made of map glyphs, placed by their shader:
@@ -138,13 +158,26 @@ public final class DungeonMap {
         loadFrame(mc);
         loadPortals(mc);
         loadSkull(mc);
+        // the picture's walls are wrong in 3 crypt spots (doors drawn as wall): add them, like any other door
+        // (spots from mooncake39's Ravenguard, MIT, MapPicture.MissingDoor; only if still plain wall there)
+        if (which.equals("crypt")) for (int[] d : new int[][]{{98, 223, 0}, {368, 278, 1}, {407, 255, 0}}) {
+            int w = d[2] == 1 ? 4 : 3, h = d[2] == 1 ? 3 : 4;
+            boolean wall = true;
+            for (int y = d[1]; y < d[1] + h; y++) for (int x = d[0]; x < d[0] + w; x++) wall &= WALL.contains(img.getPixel(x, y) & 0xFFFFFF) && (img.getPixel(x, y) >>> 24) > 0;
+            if (wall) for (int y = d[1]; y < d[1] + h; y++) for (int x = d[0]; x < d[0] + w; x++)
+                img.setPixel(x, y, (d[2] == 1 ? y - d[1] : x - d[0]) == 1 ? 0xFFFFCE47 : 0xFFBD6600);
+        }
         cost = new float[N * N];
+        doorPx = new boolean[N * N];
         for (int i = 0; i < N * N; i++) {
-            int c = img.getPixel(i % N, i / N);
-            int al = c >>> 24, r = c >> 16 & 255, g = c >> 8 & 255, bl = c & 255;
-            if (al < 128) cost[i] = -1;
-            else if ((r + g + bl) / 3 >= 95 || r > 150 && bl < 100) cost[i] = 1;   // floor, doors
-            else cost[i] = 25;                                                     // wall on the picture
+            int c = img.getPixel(i % N, i / N), rgb = c & 0xFFFFFF;
+            if ((c >>> 24) < 128) { cost[i] = -1; continue; }
+            if (WALL.contains(rgb)) { cost[i] = 60; continue; }          // wall: only thin ledges inside rooms get crossed
+            cost[i] = 1;                                                  // floor or door
+            if (DOOR.contains(rgb)) for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {   // doors (+2 px): closed doors are solid in the world
+                int x2 = i % N + dx, z2 = i / N + dz;
+                if (x2 >= 0 && z2 >= 0 && x2 < N && z2 < N) doorPx[z2 * N + x2] = true;
+            }
         }
         mc.getTextureManager().register(TEX, new DynamicTexture(() -> "meowgard map", img));
         loaded = which;
@@ -157,11 +190,12 @@ public final class DungeonMap {
      * The map picture shows walls that aren't there and misses some that are, so near you (24 blocks, loaded chunks)
      * the real world decides: a spot is blocked if no height within 2 blocks of yours has room to stand (2 free blocks).
      */
+    private static boolean[] doorPx = new boolean[0];
     private static byte[] world;   // 0 = not checked, 1 = free, 2 = blocked
     private static int worldY;
 
     private static boolean blockedInWorld(int n, int from, int dest) {
-        if (n == from || n == dest) return false;
+        if (n == from || n == dest || n < doorPx.length && doorPx[n]) return false;
         Minecraft mc = Minecraft.getInstance();
         int x = n % N - OFF, z = n / N - OFF;
         if (Math.abs(x - mc.player.getBlockX()) > 24 || Math.abs(z - mc.player.getBlockZ()) > 24) return false;
@@ -245,7 +279,8 @@ public final class DungeonMap {
         if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return;
         double[] m = toMap(curX, curY);
         int x = (int) m[0], z = (int) m[1];
-        if (x < 0 || z < 0 || x >= N || z >= N || cost[z * N + x] < 0) return;
+        if (x < 0 || z < 0 || x >= N || z >= N) return;
+        if (cost[z * N + x] < 0) return;
         destX = x; destZ = z; lastDest = -1; ticks = 9;   // path on the next tick
     }
 
@@ -292,7 +327,8 @@ public final class DungeonMap {
         float ps = (float) Math.max(0.25, s * zoom / N);
         for (int k = 0; k + 2 < portals.length; k += 3) portal(g, toScreen(portals[k] + 0.5, portals[k + 1] + 0.5), portals[k + 2], ps);
         if (!Double.isNaN(deathX)) skull(g, toScreen(deathX + OFF, deathZ + OFF), ps);
-        if (destX >= 0) mark(g, toScreen(destX + 0.5, destZ + 0.5), 0xFFFFD700, 3);
+        BossSpots.draw(g, (x, z) -> toScreen(x + OFF, z + OFF), 1f);
+        if (destX >= 0) star(g, toScreen(destX + 0.5, destZ + 0.5), 0xFFFFD700, 5);
         mates(g, (x, z) -> toScreen(x, z), (float) Math.max(0.5, Math.min(2, s * zoom / N)));
         if (mc.player != null) you(g, toScreen(mc.player.getX() + OFF, mc.player.getZ() + OFF), mc.player.getYRot(), (float) Math.max(0.5, Math.min(2, s * zoom / N)));
         g.disableScissor();
@@ -345,6 +381,7 @@ public final class DungeonMap {
     private static int[] portals = new int[0];
     /** Teammates from the Tab header: flat x, z, facing (0..63), kind (0 = teammate_marker, 1 = teammate_marker2). */
     private static int[] teammates = new int[0];
+    static int[] teammates() { return teammates; }
     private static final int[][] mate = new int[2][]; private static final int[] mateW = new int[2], mateH = new int[2];
     private static final Identifier[] PORTAL = {Identifier.fromNamespaceAndPath("meowgard", "rg_portal_blue"), Identifier.fromNamespaceAndPath("meowgard", "rg_portal_red")};
     private static final int[] portalW = new int[2], portalH = new int[2];
@@ -546,6 +583,24 @@ public final class DungeonMap {
         g.pose().popMatrix();
     }
 
+    /** 5-point star (destination), black edge. */
+    private static void star(GuiGraphicsExtractor g, float[] p, int col, int r) {
+        int cx = Math.round(p[0]), cy = Math.round(p[1]);
+        for (int pass = 0; pass < 2; pass++) {
+            float R = pass == 0 ? r + 1.2f : r;
+            int c = pass == 0 ? 0xFF000000 : col;
+            for (int y = -r - 2; y <= r + 2; y++) for (int x = -r - 2; x <= r + 2; x++)
+                if (inStar(x + 0.5f, y + 0.5f, R)) g.fill(cx + x, cy + y, cx + x + 1, cy + y + 1, c);
+        }
+    }
+
+    private static boolean inStar(float x, float y, float R) {
+        double a = Math.atan2(x, -y), seg = Math.PI * 2 / 5;
+        double t = ((a % seg) + seg) % seg / seg;            // 0 = on a tip, 0.5 = between two tips
+        double edge = R - (R - R * 0.42) * (1 - Math.abs(1 - 2 * t));
+        return Math.hypot(x, y) <= edge;
+    }
+
     private static void mark(GuiGraphicsExtractor g, float[] p, int col, int r) {
         int x = (int) p[0], y = (int) p[1];
         g.fill(x - r - 1, y - r - 1, x + r + 2, y + r + 2, 0xFF000000);
@@ -579,7 +634,8 @@ public final class DungeonMap {
         for (int k = 0; k + 2 < portals.length; k += 3)
             portal(g, new float[]{(float) (ox + portals[k] + 0.5 - px + w / 2.0), (float) (oy + portals[k + 1] + 0.5 - pz + h / 2.0)}, portals[k + 2], 1f);
         if (!Double.isNaN(deathX)) skull(g, new float[]{(float) (ox + deathX + OFF - px + w / 2.0), (float) (oy + deathZ + OFF - pz + h / 2.0)}, 1f);
-        if (destX >= 0) mark(g, new float[]{(float) (ox + destX - px + w / 2.0), (float) (oy + destZ - pz + h / 2.0)}, 0xFFFFD700, 1);
+        BossSpots.draw(g, (x, z) -> new float[]{(float) (ox + x + OFF - px + w / 2.0), (float) (oy + z + OFF - pz + h / 2.0)}, 0.5f);
+        if (destX >= 0) star(g, new float[]{(float) (ox + destX - px + w / 2.0), (float) (oy + destZ - pz + h / 2.0)}, 0xFFFFD700, 3);
         mates(g, (x, z) -> new float[]{(float) (ox + x - px + w / 2.0), (float) (oy + z - pz + h / 2.0)}, 1f);
         you(g, new float[]{ox + w / 2f, oy + h / 2f}, mc.player.getYRot(), 1f);
         g.disableScissor();
@@ -594,15 +650,16 @@ public final class DungeonMap {
         if (path.length < 2 || mc.level == null || !rg.mapWorldLine || rg.mapTrail >= 2 || !on()) return;
         // soft dust that fades from your path colour to a lighter shade; "fewer" = every 4 blocks instead of 1.5
         int c = rg.mapPathColor & 0xFFFFFF, light = mixWhite(c, 0.55f);
-        var dust = new net.minecraft.core.particles.DustColorTransitionOptions(c, light, rg.mapTrail == 1 ? 1.1f : 0.8f);
-        double y = mc.player.getY() + 0.3, gap = rg.mapTrail == 1 ? 4 : 1.5, phase = (ticks / 4 % 3) * gap / 3, walked = 0, next = phase;
+        // "Clouds" (0): big soft puffs close together; "Dust" (1): the small dust he liked as the light option
+        var dust = new net.minecraft.core.particles.DustColorTransitionOptions(c, light, rg.mapTrail == 1 ? 0.8f : 2.6f);
+        double y = mc.player.getY() + (rg.mapTrail == 1 ? 0.3 : 0.5), gap = rg.mapTrail == 1 ? 1.5 : 1.1, phase = (ticks / 4 % 3) * gap / 3, walked = 0, next = phase;
         double[] prev = smooth(0);
         for (int k = 1; k < path.length && walked < 32; k++) {
             double[] cur = smooth(k);
             double d = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
             while (next <= walked + d && d > 0) {
                 double f = (next - walked) / d;
-                mc.level.addParticle(dust, prev[0] + (cur[0] - prev[0]) * f, y, prev[1] + (cur[1] - prev[1]) * f, 0, 0, 0);
+                mc.level.addAlwaysVisibleParticle(dust, true, prev[0] + (cur[0] - prev[0]) * f, y, prev[1] + (cur[1] - prev[1]) * f, 0, 0, 0);
                 next += gap;
             }
             walked += d;

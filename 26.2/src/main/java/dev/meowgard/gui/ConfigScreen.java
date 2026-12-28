@@ -34,7 +34,7 @@ public final class ConfigScreen {
     public static Screen create(Screen parent) {
         return new MenuScreen(parent, List.of(
             cat("Ravengard", "🦇|C9B6FF",
-                f("Vanilla Bars", "❤|FF5555", "Health as hearts and stamina as the hunger bar", ConfigScreen::vanillaBars),
+                f("Health Bars", "❤|FF5555", "Hearts and hunger bar for you, smooth health bars on mobs", ConfigScreen::vanillaBars),
                 f("Run Profit", "💰|FFD54A", "Crowns you made each run", ConfigScreen::runProfit),
                 f("Crafting", "🔨|D9A066", "Track crafts: materials listed, outlined and protected", ConfigScreen::crafting),
                 f("Ability Timers", "⏳|7FD8FF", "Your R and F abilities: active and cooldown timers", ConfigScreen::abilityHud),
@@ -117,7 +117,7 @@ public final class ConfigScreen {
         r.add(Row.toggle("Dungeon map", "Hold Tab in a dungeon: the mouse moves a cursor instead of your camera, scroll zooms, left click picks where to go, right click clears it. Turn off to get Ravengard's own Tab map back.",
             () -> rg.map, x -> rg.map = x));
         r.add(Row.cycle("Trail in the world", "How the path shows in the world: dust particles, fewer of them (if you lag), a thin line, or off (minimap and Tab map only).",
-            new String[]{"Dust", "Fewer dust", "Line", "Off"}, () -> rg.mapWorldLine ? Math.min(2, rg.mapTrail) : 3, x -> { rg.mapTrail = x; rg.mapWorldLine = x != 3; }));
+            new String[]{"Clouds", "Dust", "Line", "Off"}, () -> rg.mapWorldLine ? Math.min(2, rg.mapTrail) : 3, x -> { rg.mapTrail = x; rg.mapWorldLine = x != 3; }));
         r.add(Row.key("Cursor key", "With the Tab map open your camera moves as usual; this key gives you the cursor to click a spot.", () -> rg.mapCursorKey, x -> rg.mapCursorKey = x));
         r.add(Row.toggle("Cursor key toggles", "On: press the key once for the cursor, again to get your camera back. Off: hold it.", () -> rg.mapCursorToggle, x -> rg.mapCursorToggle = x));
         r.add(Row.toggle("Minimap", "Our own minimap with Hypixel's frame and your path, always on in dungeons; hides Hypixel's minimap. Move it with /mg gui.", () -> rg.miniMap, x -> rg.miniMap = x));
@@ -131,6 +131,8 @@ public final class ConfigScreen {
         List<Row> r = new ArrayList<>();
         r.add(Row.toggle("Ability timers", "Shows your R and F abilities in dungeons. Blue while one is active, grey while it cools down (from the item's lore; an earring's Ability Cooldown Reduction counts). Move it with /mg gui.",
             () -> rg.abilityHud, x -> rg.abilityHud = x));
+        r.add(Row.toggle("Storm & portal timer", "When the storm moves next and when exit portals can spawn (S = single, C = cluster), from times measured in real games. Move it with /mg gui.",
+            () -> rg.stormTimer, x -> rg.stormTimer = x));
         return r;
     }
 
@@ -139,6 +141,12 @@ public final class ConfigScreen {
         List<Row> r = new ArrayList<>();
         r.add(Row.toggle("Attack helper", "Your crosshair (from your texture pack, only recoloured) is one colour while the attack bar loads and another when it's full.",
             () -> rg.attackHelper, x -> rg.attackHelper = x));
+        r.add(Row.toggle("Bow charge bar", "A thin bar under your crosshair while drawing a bow; green when fully drawn. Move it with /mg gui.",
+            () -> rg.bowCharge, x -> rg.bowCharge = x));
+        r.add(Row.toggle("Weapon DPS", "Adds a DPS line under a weapon's stats in its tooltip (damage x attacks per second, fully charged).",
+            () -> rg.weaponDps, x -> rg.weaponDps = x));
+        r.add(Row.toggle("Upgrade badges", "Gear better than what you wear gets a small diamond in the slot corner (green = better in everything, gold = trade-off) and a \"Compared to what you wear\" list in its tooltip.",
+            () -> rg.upgrades, x -> rg.upgrades = x));
         r.add(Row.button("Ready colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.attackReadyColor),
             () -> go(new ColorPickerScreen(current(), "Ready colour", rg.attackReadyColor, x -> rg.attackReadyColor = x))).swatch(() -> rg.attackReadyColor));
         r.add(Row.button("Loading colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.attackLoadingColor),
@@ -160,6 +168,7 @@ public final class ConfigScreen {
         r.add(Row.cycle("Loot style", "Box = outline of the clickable box; Filled box = also filled; Glow = outline around the model itself (like the glowing effect); Glow + filled box = both.", new String[]{"Box", "Filled", "Glow", "Glow+fill"}, () -> rg.lootStyle, x -> rg.lootStyle = x));
         r.add(Row.cycle("Mimic style", "", new String[]{"Box", "Filled", "Glow", "Glow+fill"}, () -> rg.mimicStyle, x -> rg.mimicStyle = x));
         r.add(Row.toggle("Mobs", "Also outline mobs.", () -> rg.mobHighlight, x -> rg.mobHighlight = x));
+        r.add(Row.toggle("Teammates", "Your teammates (the players on Hypixel's map markers) glow, on your screen only.", () -> rg.teammateGlow, x -> rg.teammateGlow = x));
         r.add(Row.toggle("Boss portal", "Outlines the boss portal in its own colour (uses the Loot style).", () -> rg.bossPortal, x -> rg.bossPortal = x));
         r.add(Row.cycle("Mob style", "", new String[]{"Box", "Filled", "Glow", "Glow+fill"}, () -> rg.mobStyle, x -> rg.mobStyle = x));
         r.add(Row.button("Mob colour", "", () -> String.format(java.util.Locale.ROOT, "#%06X", rg.mobColor),
@@ -187,6 +196,7 @@ public final class ConfigScreen {
             + "when you die or leave, it says what you made. Move the HUD with /mg gui.", () -> rg.runProfit, x -> rg.runProfit = x));
         r.add(Row.button("Reset", "Clears the session total and the current run. Same as /mg profit reset.", () -> "Reset",
             dev.meowgard.ravengard.RunTracker::reset));
+        r.add(Row.toggle("Match summary", "When a run ends: a short summary in chat (result, who got you, time, kills, loot and profit). Only you see it.", () -> rg.matchSummary, x -> rg.matchSummary = x));
         r.add(Row.header("Item values"));
         r.add(Row.toggle("Value on items", "Each item's crown value, small at the top of its slot in menus.", () -> rg.itemValue, x -> rg.itemValue = x));
         r.add(Row.toggle("Outline valuable items", "Items worth at least the amount below get an outline in menus (chests too), and loot in the dungeon whose kind you've seen before.",
@@ -203,6 +213,7 @@ public final class ConfigScreen {
         r.add(Row.toggle("Vanilla bars", "Ravengard's health bar becomes 10 hearts (each one 10% of your health) and its stamina bar the hunger bar. "
             + "Pictures from your resource pack, or the game's hardcore hearts. Only on your screen.", () -> rg.vanillaBars, x -> rg.vanillaBars = x));
         r.add(Row.toggle("Numbers above", "Your health and stamina (130/312) as text. Move and resize them with /mg gui.", () -> rg.barNumbers, x -> rg.barNumbers = x));
+        r.add(Row.toggle("Mob health bars", "The 10 squares above mobs become one smooth bar (green to red), with a white part that drains after a hit. Only on your screen.", () -> rg.mobBars, x -> rg.mobBars = x));
         return r;
     }
 

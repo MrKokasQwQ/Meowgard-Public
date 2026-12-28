@@ -101,6 +101,15 @@ public final class Hud {
             Font font = Minecraft.getInstance().font;
             int w = 0;
             for (Component c : l) w = Math.max(w, font.width(c));
+            if (id.startsWith("rg_") || id.equals("run_profit")) {   // Ravengard HUDs: one look (RgStyle), title line gold
+                int h = l.size() * 10 - 1;
+                dev.meowgard.ravengard.RgStyle.panel(g, 4, 4, w, h);
+                for (int i = 0; i < l.size(); i++) {
+                    int lx = self[0] != null && self[0].centered ? 4 + (w - font.width(l.get(i))) / 2 : 4;
+                    g.text(font, l.get(i), lx, 4 + i * 10, i == 0 ? dev.meowgard.ravengard.RgStyle.GOLD : 0xFFFFFFFF, true);
+                }
+                return new int[]{w + 8, h + 8};
+            }
             int sw = dev.meowgard.gui.Theme.starW();
             w += 13 + sw;
             int h = l.size() * 10 + 6;

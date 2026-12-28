@@ -2,6 +2,9 @@ Meowgard - quality of life mod for Hypixel's Ravengard. GPL-3.0-or-later (see LI
 Parts are taken from these open-source mods:
   NoFrills (WhatYouThing)    - viewmodel, chat rules, command keybinds - GPL-3.0
   SkyHanni (hannibal002)     - visual words - LGPL-2.1
+  Ravengard Plus (Senior-S)  - idea: group a mob's parts by the entity they ride (parry helper) - Apache-2.0
+  Ravenguard (mooncake39)    - storm/portal times, map colours and missing doors, item stat glyphs, how mob
+                               health squares encode health - MIT
 Pictures and fonts:
   Twemoji (Twitter / jdecked) - emoji pictures - CC-BY 4.0
   Fredoka (The Fredoka Project Authors) - menu font - SIL OFL 1.1 (font/fredoka-OFL.txt)
